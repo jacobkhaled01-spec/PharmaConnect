@@ -21,10 +21,10 @@ class MedicineSearchItem {
 
   factory MedicineSearchItem.fromJson(Map<String, dynamic> json) {
     return MedicineSearchItem(
-      stockId: json['stock_id'] ?? 0,
+      stockId: (json['stock_id'] as num?)?.toInt() ?? 0,
       medicine: MedicineInfo.fromJson(json['medicine'] ?? {}),
       pharmacy: PharmacyInfo.fromJson(json['pharmacy'] ?? {}),
-      availableQuantity: json['available_quantity'] ?? 0,
+      availableQuantity: (json['available_quantity'] as num?)?.toInt() ?? 0,
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
       currency: json['currency'] ?? 'YER',
       status: json['status'] ?? 'available',
@@ -82,7 +82,7 @@ class MedicineInfo {
 
   factory MedicineInfo.fromJson(Map<String, dynamic> json) {
     return MedicineInfo(
-      id: json['id'] ?? 0,
+      id: (json['id'] as num?)?.toInt() ?? 0,
       tradeName: json['trade_name'] ?? '',
       scientificName: json['scientific_name'] ?? '',
       barcode: json['barcode'],
@@ -115,7 +115,7 @@ class PharmacyInfo {
 
   factory PharmacyInfo.fromJson(Map<String, dynamic> json) {
     return PharmacyInfo(
-      id: json['id'] ?? 0,
+      id: (json['id'] as num?)?.toInt() ?? 0,
       name: json['name'] ?? '',
       phone: json['phone'] ?? '',
       address: json['address'] ?? '',

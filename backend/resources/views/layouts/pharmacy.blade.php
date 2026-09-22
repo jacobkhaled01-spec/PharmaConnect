@@ -258,7 +258,12 @@
             <a href="{{ route('pharmacy.inventory') }}" class="nav-link {{ request()->routeIs('pharmacy.inventory') ? 'active' : '' }}">📦 إدارة المخزون</a>
             <a href="{{ route('pharmacy.reservations') }}" class="nav-link {{ request()->routeIs('pharmacy.reservations') ? 'active' : '' }}">⏱️ الحجوزات الواردة</a>
             @auth
-                <span style="color: var(--text-muted); font-size: 0.9rem;">صيدلية: <strong>{{ Auth::user()->pharmacy?->name ?? Auth::user()->name }}</strong></span>
+                @if(Auth::user()->isAdmin())
+                    <a href="{{ route('admin.dashboard') }}" class="nav-link" style="color: #4F46E5; font-weight: 700;">🛡️ لوحة المشرف العام</a>
+                @endif
+                <span style="color: var(--text-muted); font-size: 0.9rem;">
+                    {{ Auth::user()->pharmacy ? 'صيدلية: ' : 'المشرف: ' }}<strong>{{ Auth::user()->pharmacy?->name ?? Auth::user()->name }}</strong>
+                </span>
                 <form action="{{ route('logout') }}" method="POST" style="display: inline;">
                     @csrf
                     <button type="submit" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.85rem;">خروج</button>

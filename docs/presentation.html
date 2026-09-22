@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PharmaConnect | العرض الفني الشامل والحلول المعمارية</title>
+  <title>عرض مناقشة مشروع فلاتر (الجانب العملي) | نظام PharmaConnect | جامعة إب</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #0D9488;
@@ -42,7 +42,6 @@
       user-select: none;
     }
 
-    /* Top Progress Bar */
     .progress-container {
       width: 100%;
       height: 6px;
@@ -55,17 +54,16 @@
     .progress-bar {
       height: 100%;
       background: linear-gradient(90deg, var(--primary), var(--accent));
-      width: 7.14%;
+      width: 6.66%;
       transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    /* Header Bar */
     header {
       padding: 12px 32px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.95);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       z-index: 100;
@@ -98,85 +96,73 @@
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.15);
       color: white;
-      padding: 8px 16px;
-      border-radius: 10px;
-      cursor: pointer;
+      padding: 7px 16px;
+      border-radius: 8px;
       font-size: 13.5px;
-      font-weight: 600;
-      transition: all 0.2s ease;
-      display: inline-flex;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
       align-items: center;
       gap: 6px;
+      transition: all 0.2s;
     }
     .btn:hover {
-      background: rgba(255, 255, 255, 0.15);
-      border-color: rgba(255, 255, 255, 0.3);
-      transform: translateY(-1px);
+      background: var(--primary);
+      border-color: var(--accent);
+      color: white;
     }
     .btn-primary {
       background: var(--primary);
-      border-color: var(--primary);
-    }
-    .btn-primary:hover {
-      background: var(--primary-emerald);
-      border-color: var(--primary-emerald);
+      border-color: var(--accent);
     }
 
-    /* Deck Layout */
     .deck-container {
       flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px 32px;
       position: relative;
+      overflow: hidden;
+      display: flex;
     }
 
     .slide {
-      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
-      max-width: 1350px;
-      height: calc(100vh - 125px);
-      background: var(--bg-card);
-      color: var(--text-main);
-      border-radius: 24px;
-      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7);
-      padding: 32px 40px;
-      flex-direction: column;
-      animation: slideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      border: 1.5px solid var(--border);
-      position: relative;
-      overflow-y: auto;
-    }
-
-    .slide.active {
+      height: 100%;
+      padding: 24px 36px;
       display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-40px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      background: #FFFFFF;
+      color: var(--text-main);
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
     }
 
-    @keyframes slideIn {
-      from { opacity: 0; transform: scale(0.97) translateY(12px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    /* Slide Header */
     .slide-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 20px;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #E2E8F0;
     }
     .slide-category {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--primary);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 4px;
     }
     .slide-title {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 900;
       color: var(--bg-dark);
       line-height: 1.25;
@@ -184,226 +170,177 @@
     .slide-speaker {
       background: var(--accent-mint);
       color: var(--primary-dark);
-      padding: 6px 14px;
+      padding: 5px 14px;
       border-radius: 20px;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 12.5px;
+      font-weight: 800;
       white-space: nowrap;
     }
 
-    /* Slide Body Grid */
     .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      flex: 1;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1.15fr;
       gap: 20px;
       flex: 1;
+      min-height: 0;
     }
 
     .card {
       background: #F8FAFC;
       border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
+      border-radius: 16px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      transition: border-color 0.2s;
-    }
-    .card:hover {
-      border-color: var(--primary);
+      overflow-y: auto;
     }
     .card-accent {
       background: #F0FDF4;
       border-color: #86EFAC;
     }
-    .card-danger {
-      background: #FEF2F2;
-      border-color: #FECACA;
-    }
     .card-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       margin-bottom: 12px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .card-title-danger { color: var(--danger); }
     .card-title-primary { color: var(--primary-dark); }
 
     .bullet-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
     .bullet-item {
-      font-size: 14px;
+      font-size: 13.5px;
       line-height: 1.6;
-      color: #334155;
+      color: #1E293B;
       position: relative;
-      padding-right: 20px;
+      padding-right: 18px;
     }
     .bullet-item::before {
       content: "•";
-      color: var(--primary);
-      font-size: 22px;
       position: absolute;
       right: 0;
-      top: -4px;
+      top: 0;
+      color: var(--primary);
       font-weight: 900;
-    }
-    .bullet-item strong {
-      color: var(--bg-dark);
+      font-size: 18px;
     }
 
-    /* Code Snippet Styles */
-    .code-card {
-      background: #0F172A;
-      border: 1.5px solid #334155;
-      border-radius: 18px;
-      padding: 16px 18px;
+    .code-container {
+      background: #020617;
+      border-radius: 16px;
+      border: 1px solid #1E293B;
       display: flex;
       flex-direction: column;
-      color: #F8FAFC;
+      overflow: hidden;
     }
     .code-header {
+      background: #0F172A;
+      padding: 9px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
       border-bottom: 1px solid #1E293B;
     }
     .code-title {
-      font-size: 14.5px;
-      font-weight: 800;
+      font-size: 13.5px;
+      font-weight: 700;
       color: #F8FAFC;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      direction: ltr;
+      text-align: left;
     }
     .code-lang-tag {
       background: rgba(16, 185, 129, 0.2);
       color: #34D399;
       border: 1px solid #10B981;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 3px 10px;
+      padding: 2px 8px;
       border-radius: 6px;
       direction: ltr;
     }
     .code-box {
       background: #020617;
       color: #38BDF8;
-      padding: 14px;
-      border-radius: 10px;
-      font-family: Consolas, "Fira Code", monospace;
-      font-size: 11.8px;
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', Consolas, "Fira Code", monospace;
+      font-size: 11.5px;
       direction: ltr;
       text-align: left;
-      line-height: 1.55;
-      overflow-x: auto;
+      line-height: 1.5;
+      overflow: auto;
       flex: 1;
-      border: 1px solid #1E293B;
       white-space: pre;
     }
-    .code-comment { color: #94A3B8; font-style: italic; font-weight: normal; }
-    .code-kw { color: #F472B6; font-weight: bold; }
-    .code-fn { color: #34D399; }
-    .code-str { color: #FDE047; }
 
-    /* Title Slide Specifics */
     .title-slide {
       background: linear-gradient(135deg, #064E3B 0%, #0F172A 100%);
       color: white;
       text-align: center;
       justify-content: center;
       align-items: center;
-      padding: 48px;
+      padding: 40px;
       border: 2px solid var(--accent);
     }
     .title-badge {
       background: rgba(16, 185, 129, 0.2);
       border: 1px solid var(--accent);
       color: #6EE7B7;
-      padding: 8px 20px;
+      padding: 6px 18px;
       border-radius: 30px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       display: inline-block;
     }
     .main-title {
-      font-size: 44px;
+      font-size: 40px;
       font-weight: 900;
       color: #FFFFFF;
       letter-spacing: -0.5px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       text-shadow: 0 4px 20px rgba(0,0,0,0.5);
     }
     .sub-title {
-      font-size: 19px;
+      font-size: 17px;
       color: #A7F3D0;
-      max-width: 850px;
-      margin: 0 auto 32px;
+      max-width: 800px;
+      margin: 0 auto 28px;
       line-height: 1.6;
     }
     .tech-stack-row {
       display: flex;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 32px;
+      margin-bottom: 26px;
     }
     .tech-pill {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 8px 18px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
       color: #E2E8F0;
     }
 
-    /* Tables */
-    .demo-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 8px;
-    }
-    .demo-table th, .demo-table td {
-      padding: 9px 14px;
-      border: 1px solid var(--border);
-      font-size: 13px;
-      text-align: right;
-    }
-    .demo-table th {
-      background: #F1F5F9;
-      color: var(--bg-dark);
-      font-weight: 800;
-    }
-    .demo-table tr:hover td {
-      background: #F8FAFC;
-    }
-
-    /* Footer Bar Controls */
     footer {
-      padding: 12px 32px;
+      padding: 10px 32px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.95);
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       z-index: 100;
     }
     .slide-counter {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #94A3B8;
     }
@@ -412,7 +349,6 @@
       gap: 10px;
     }
 
-    /* Speaker Notes Modal */
     .speaker-drawer {
       position: fixed;
       bottom: 0;
@@ -421,8 +357,8 @@
       background: #020617;
       color: #E2E8F0;
       border-top: 3px solid var(--primary);
-      padding: 24px 36px;
-      max-height: 40vh;
+      padding: 20px 32px;
+      max-height: 38vh;
       overflow-y: auto;
       transform: translateY(100%);
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -436,17 +372,17 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       border-bottom: 1px solid #334155;
-      padding-bottom: 8px;
+      padding-bottom: 6px;
     }
     .speaker-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: var(--accent);
     }
     .speaker-text {
-      font-size: 15.5px;
+      font-size: 15px;
       line-height: 1.8;
       color: #F8FAFC;
     }
@@ -462,8 +398,8 @@
   <!-- Header -->
   <header>
     <div class="brand">
-      <div class="brand-badge">PharmaConnect ⚡</div>
-      <div class="brand-title">منظومة خادم وعميل موزعة لتتبع وإدارة المخزون الدوائي</div>
+      <div class="brand-badge">فلاتر (عملي) ⚡</div>
+      <div class="brand-title">عرض مشروع مقرر فلاتر — نظام PharmaConnect | جامعة إب</div>
     </div>
     <div class="header-controls">
       <button class="btn" id="btnNotes" onclick="toggleSpeakerNotes()">🎙️ نص الإلقاء (S)</button>
@@ -474,696 +410,803 @@
   <!-- Deck Container -->
   <div class="deck-container">
 
-    <!-- SLIDE 1 -->
-    <div class="slide title-slide active" data-speaker="المقدمة: دقيقة واحدة">
-      <div class="title-badge">منظومة خادم وعميل متقدمة (3-Tier Distributed Architecture)</div>
+    <!-- SLIDE 1 (الغلاف الأكاديمي) -->
+    <div class="slide title-slide active" data-speaker="مشروع مقرر: فلاتر (الجانب العملي) — جامعة إب">
+      <div class="title-badge">مشروع مقرر: فلاتر (الجانب العملي) — جامعة إب</div>
       <h1 class="main-title">نظام فارما-كونكت (PharmaConnect)</h1>
-      <p class="sub-title">منصة موزعة ذكية لتتبع وفرة الأدوية الحيوية وإدارة المخزون متعدد الصيدليات بالحجز المؤقت المتزامن</p>
+      <p class="sub-title">تطبيق الهاتف الذكي لتتبع وفرة الأدوية وإدارة الحجوزات اللحظية عبر إطار عمل Flutter المتقدم</p>
       <div class="tech-stack-row">
-        <div class="tech-pill">Laravel 11 RESTful API</div>
-        <div class="tech-pill">Flutter 3 Cross-Platform Client</div>
-        <div class="tech-pill">3NF Relational Database</div>
-        <div class="tech-pill">Pessimistic Concurrency Locking</div>
-        <div class="tech-pill">Haversine GeoSearch</div>
+        <div class="tech-pill">Flutter 3 & Dart</div><div class="tech-pill">SQFlite Offline-First</div><div class="tech-pill">State Management</div><div class="tech-pill">RESTful APIs</div><div class="tech-pill">Medical UI/UX</div><div class="tech-pill">Light & Dark Theme</div>
       </div>
-      <p style="color: #94A3B8; font-size: 14px;">عرض النظام والحلول المعمارية والتطبيقية  |  2026</p>
+      <p style="color: #A7F3D0; font-size: 15px; font-weight: 700;">إعداد الفريق الطلابي: يعقوب المهاجري، سليمان العربي، مالك جبران  |  إشراف: م. سليمان الشوصي  |  2026 م</p>
     </div>
 
-    <!-- SLIDE 2 -->
-    <div class="slide" data-speaker="المحور الأول: دقيقة واحدة">
+    <!-- SLIDE 2 (المحاضرة 1: هيكلية فلاتر وتعدد المنصات والتهيئة العامة) -->
+    <div class="slide" data-speaker="المحاضرة 1: هيكلية فلاتر وتعدد المنصات والتهيئة العامة">
       <div class="slide-header">
         <div>
-          <div class="slide-category">المحور الأول: إطار البحث والدوافع</div>
-          <h2 class="slide-title">1. المشكلة الواقعية ودوافع بناء النظام الموزع</h2>
+          <div class="slide-category">المحاضرة 1: هيكلية فلاتر وتعدد المنصات والتهيئة العامة</div>
+          <h2 class="slide-title">معمارية المشروع، نقطة الانطلاق، وملف التبعيات pubspec.yaml</h2>
         </div>
-        <div class="slide-speaker">المتحدث 1 (00:00 - 01:00)</div>
+        <div class="slide-speaker">الشريحة 2 من 15</div>
       </div>
       <div class="grid-2">
-        <div class="card card-danger">
-          <div class="card-title card-title-danger">⚠️ معاناة الواقع الصحي القائم</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>أزمة البحث اليدوي العشوائي:</strong> هدر ما بين 45 إلى 120 دقيقة سيراً على الأقدام للبحث عن دواء حرج بين شوارع المدينة.</li>
-            <li class="bullet-item"><strong>عزلة الأنظمة الصيدلانية:</strong> الصيدليات تعمل كجزر معزولة بأنظمة محاسبية محلية مغلقة دون ربط مركزي.</li>
-            <li class="bullet-item"><strong>ظاهرة الاتصال الكاذب:</strong> تأكيد توفر الدواء شفهياً بالهاتف ثم بيعه لمريض آخر قبل وصول العميل.</li>
-            <li class="bullet-item"><strong>انعدام الشفافية في الأسعار:</strong> تباين أسعار نفس الصنف الدوائي بين صيدليات الحي الواحد.</li>
-          </ul>
-        </div>
         <div class="card card-accent">
-          <div class="card-title card-title-primary">✨ حلول PharmaConnect الهندسية</div>
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
           <ul class="bullet-list">
-            <li class="bullet-item"><strong>استعلام جغرافي كروي:</strong> استكشاف الصيدليات المتوفر لديها الدواء فورياً مع المسافة المحددة بالأمتار.</li>
-            <li class="bullet-item"><strong>حجز مؤقت عادل (30 دقيقة TTL):</strong> حماية حق المريض في الوصول وحق الصيدلي في تصريف الدواء دون تعطيله.</li>
-            <li class="bullet-item"><strong>حماية المخزون بنسبة 0% أخطاء:</strong> منع الـ Race Condition وقفل الصفوف تشاؤمياً.</li>
-            <li class="bullet-item"><strong>مرونة عالية (Resilience):</strong> عمل تطبيق العميل بسلاسة حتى في ظروف انقطاع أو بطء الإنترنت.</li>
+            <li class="bullet-item"><strong>معمارية Clean Architecture:</strong> تنظيم الكود في طبقات معزولة (core, data, presentation).</li><li class="bullet-item"><strong>نقطة الانطلاق main():</strong> دمج WidgetsFlutterBinding.ensureInitialized() لتهيئة قواعد البيانات والخدمات قبل بدء التطبيق.</li><li class="bullet-item"><strong>ودجت الجذر MaterialApp:</strong> إعداد الثيم الفاتح والليلي، وتحديد الصفحة الرئيسية والاتجاه العربي RTL.</li><li class="bullet-item"><strong>تعدد المنصات (Cross-Platform):</strong> تكوين المشروع للعمل بكفاءة على Android، والويب، وسطح المكتب.</li><li class="bullet-item"><strong>إدارة الأصول في pubspec.yaml:</strong> تسجيل خط Cairo الطبي، وحزم sqflite، http، intl.</li>
           </ul>
         </div>
-      </div>
-    </div>
-
-    <!-- SLIDE 3 -->
-    <div class="slide" data-speaker="المحور الثاني: دقيقة ونصف">
-      <div class="slide-header">
-        <div>
-          <div class="slide-category">المحور الثاني: المعمارية ونمط النظم الموزعة</div>
-          <h2 class="slide-title">2. المعمارية الموزعة ثلاثية الطبقات (3-Tier Architecture)</h2>
-        </div>
-        <div class="slide-speaker">المتحدث 1 (01:00 - 02:30)</div>
-      </div>
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-title card-title-primary">📱 1. Presentation Tier</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>تطبيق الهاتف (Flutter):</strong> تجربة لحظية وسريعة للبحث وحجز الدواء.</li>
-            <li class="bullet-item"><strong>بوابة الصيدلية (Web):</strong> واجهة إدارة المخزون وتأكيد الاستلام.</li>
-            <li class="bullet-item"><strong>أنظمة الكاشير (B2B):</strong> ربط مباشر مع نقاط البيع.</li>
-            <li class="bullet-item"><strong>بروتوكول موحد:</strong> Stateless JSON over HTTPS.</li>
-          </ul>
-        </div>
-        <div class="card card-accent">
-          <div class="card-title card-title-primary">⚙️ 2. Logic Tier (Laravel)</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>RESTful API Gateway:</strong> توجيه وفحص كافة الطلبات.</li>
-            <li class="bullet-item"><strong>الأمان بـ Sanctum:</strong> مصادقة مشفرة بدون Sessions.</li>
-            <li class="bullet-item"><strong>محركات الخدمات:</strong> GeoSearchService و ReservationService.</li>
-            <li class="bullet-item"><strong>Repository Pattern:</strong> عزل الاستعلامات عن المنطق.</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-title card-title-primary">🗄️ 3. Data Tier (DB)</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>قاعدة بيانات 3NF:</strong> تفادي التكرار وضمان التماسك.</li>
-            <li class="bullet-item"><strong>المعاملات الذرية (ACID):</strong> تنفيذ العمليات بأمان تام.</li>
-            <li class="bullet-item"><strong>قفل الصفوف:</strong> InnoDB Row-Level Locking.</li>
-            <li class="bullet-item"><strong>تكامل مرجعي:</strong> قيود المفاتيح الأجنبية الصارمة.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- SLIDE 4 -->
-    <div class="slide" data-speaker="المحور الثالث: دقيقة ونصف">
-      <div class="slide-header">
-        <div>
-          <div class="slide-category">المحور الثالث: هندسة البيانات وتكامل النظم</div>
-          <h2 class="slide-title">3. هندسة البيانات والشكل المعياري الثالث (3NF Database)</h2>
-        </div>
-        <div class="slide-speaker">المتحدث 1 (02:30 - 04:00)</div>
-      </div>
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-title card-title-primary">📋 الجداول الـ 7 الرئيسية في النظام</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>users:</strong> إدارة هويات المرضى ومدراء الصيدليات والمشرفين (RBAC).</li>
-            <li class="bullet-item"><strong>pharmacies:</strong> بيانات الصيدلية، الهاتف، والإحداثيات الجغرافية (lat, lng).</li>
-            <li class="bullet-item"><strong>medicines:</strong> السجل القومي الموحد (الاسم التجاري والعلمي والعيار).</li>
-            <li class="bullet-item"><strong>pharmacy_medicines:</strong> وسيط الربط وإدارة المخزون والسعر لكل صيدلية.</li>
-            <li class="bullet-item"><strong>reservations & items:</strong> تذاكر الحجز والمهلة والأصناف والأسعار.</li>
-          </ul>
-        </div>
-        <div class="card card-accent">
-          <div class="card-title card-title-primary">💡 المزايا المعمارية والهندسية للتصميم</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>انعدام التكرار (Zero Redundancy):</strong> معلومات الدواء تسجل مرة واحدة عالمياً ويربط بها مخزون كل صيدلية.</li>
-            <li class="bullet-item"><strong>استقلالية التسعير:</strong> كل صيدلية تملك كامل الحرية بتحديد كمياتها وأسعارها.</li>
-            <li class="bullet-item"><strong>دورة حياة الحجز الخماسية:</strong> pending ➔ confirmed ➔ completed / cancelled / expired.</li>
-            <li class="bullet-item"><strong>التكامل المرجعي:</strong> منع الحجوزات الوهمية أو العمليات غير المعرفة.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- SLIDE 5 (CODE 1): Client-Server Auth & Bearer Tokens -->
-    <div class="slide" data-speaker="المحور الرابع - الأكواد: دقيقة ونصف">
-      <div class="slide-header">
-        <div>
-          <div class="slide-category">الأكواد التطبيقية لمعمارية Client-Server (1/5)</div>
-          <h2 class="slide-title">4. بروتوكول التخاطب والمصادقة بالتوكنات (REST Auth & Bearer Tokens)</h2>
-        </div>
-        <div class="slide-speaker">المتحدث 2 (04:00 - 05:30)</div>
-      </div>
-      <div class="grid-2">
-        <div class="code-card">
+        <div class="code-container">
           <div class="code-header">
-            <span class="code-title">📱 عميل الهاتف: إرسال الطلب وحمل التوكن</span>
+            <span class="code-title">💻 lib/main.dart (نقطة الانطلاق وتهيئة MaterialApp)</span>
             <span class="code-lang-tag">Flutter / Dart</span>
           </div>
-          <div class="code-box">
-<span class="code-comment">// frontend/lib/core/network/api_service.dart
-// 1. تجهيز ترويسات الطلب بنمط RESTful وحقن التوكن المشفر</span>
-<span class="code-kw">Map</span>&lt;<span class="code-kw">String</span>, <span class="code-kw">String</span>&gt; <span class="code-kw">get</span> _headers => {
-  <span class="code-str">'Content-Type'</span>: <span class="code-str">'application/json'</span>,
-  <span class="code-str">'Accept'</span>: <span class="code-str">'application/json'</span>,
-  <span class="code-kw">if</span> (_authToken != <span class="code-kw">null</span>)
-    <span class="code-str">'Authorization'</span>: <span class="code-str">'Bearer $_authToken'</span>, <span class="code-comment">// توكن مصادقة العميل</span>
-};
+          <pre class="code-box"><code>void main() async {
+  // تهيئة الربط البرمجي الداخلي لفلاتر
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // تهيئة قاعدة البيانات المحلية أوفلاين
+  await DatabaseHelper.instance.database;
+  
+  runApp(const PharmaConnectApp());
+}
 
-<span class="code-comment">// 2. دالة تسجيل الدخول وإرسال بيانات الاعتماد للخادم المركزي</span>
-<span class="code-kw">Future</span>&lt;<span class="code-fn">AuthResult</span>&gt; login(<span class="code-kw">String</span> email, <span class="code-kw">String</span> pwd) <span class="code-kw">async</span> {
-  <span class="code-kw">final</span> uri = <span class="code-fn">Uri.parse</span>(<span class="code-str">'$baseUrl/auth/login'</span>);
-  <span class="code-kw">final</span> res = <span class="code-kw">await</span> http.<span class="code-fn">post</span>(
-    uri,
-    headers: _headers,
-    body: json.<span class="code-fn">encode</span>({<span class="code-str">'email'</span>: email, <span class="code-str">'password'</span>: pwd}), <span class="code-comment">// تشفير JSON</span>
-  ).<span class="code-fn">timeout</span>(<span class="code-kw">const</span> <span class="code-fn">Duration</span>(seconds: 5)); <span class="code-comment">// مهلة حماية من بطء الشبكة</span>
+class PharmaConnectApp extends StatelessWidget {
+  const PharmaConnectApp({super.key});
 
-  <span class="code-kw">if</span> (res.statusCode == 200) {
-    <span class="code-kw">final</span> body = json.<span class="code-fn">decode</span>(utf8.<span class="code-fn">decode</span>(res.bodyBytes));
-    _authToken = body[<span class="code-str">'data'</span>][<span class="code-str">'token'</span>]; <span class="code-comment">// حفظ التوكن محلياً للطلبات اللاحقة</span>
-    _currentUser = UserModel.<span class="code-fn">fromJson</span>(body[<span class="code-str">'data'</span>][<span class="code-str">'user'</span>]);
-    <span class="code-fn">notifyListeners</span>(); <span class="code-comment">// تحديث حالة التطبيق فورياً</span>
-    <span class="code-kw">return</span> <span class="code-fn">AuthResult</span>(success: <span class="code-kw">true</span>, user: _currentUser);
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'PharmaConnect',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system,
+      home: const LoginScreen(),
+    );
   }
-}
-          </div>
-        </div>
-
-        <div class="code-card">
-          <div class="code-header">
-            <span class="code-title">⚙️ الخادم المركزي: مسار API والمصادقة</span>
-            <span class="code-lang-tag">Laravel / PHP</span>
-          </div>
-          <div class="code-box">
-<span class="code-comment">// backend/routes/api.php
-// 1. مسارات الـ API المحمية بواسطة وسيط Laravel Sanctum</span>
-Route::<span class="code-fn">prefix</span>(<span class="code-str">'v1'</span>)-><span class="code-fn">group</span>(<span class="code-kw">function</span> () {
-    Route::<span class="code-fn">post</span>(<span class="code-str">'/auth/login'</span>, [AuthController::<span class="code-kw">class</span>, <span class="code-str">'login'</span>]); <span class="code-comment">// دخول عام</span>
-    Route::<span class="code-fn">middleware</span>(<span class="code-str">'auth:sanctum'</span>)-><span class="code-fn">group</span>(<span class="code-kw">function</span> () { <span class="code-comment">// مسارات مؤمنة بـ Bearer</span>
-        Route::<span class="code-fn">get</span>(<span class="code-str">'/auth/profile'</span>, [AuthController::<span class="code-kw">class</span>, <span class="code-str">'profile'</span>]);
-        Route::<span class="code-fn">post</span>(<span class="code-str">'/auth/logout'</span>, [AuthController::<span class="code-kw">class</span>, <span class="code-str">'logout'</span>]);
-    });
-});
-
-<span class="code-comment">// backend/app/Http/Controllers/Api/V1/AuthController.php
-// 2. التحقق من صحة المدخلات وإصدار توكن Bearer عديم الحالة</span>
-<span class="code-kw">public function</span> <span class="code-fn">login</span>(Request $request): JsonResponse {
-    $data = $request-><span class="code-fn">validate</span>([
-        <span class="code-str">'email'</span> => <span class="code-str">'required|email'</span>, <span class="code-str">'password'</span> => <span class="code-str">'required|string'</span>
-    ]);
-    $user = User::<span class="code-fn">where</span>(<span class="code-str">'email'</span>, $data[<span class="code-str">'email'</span>])-><span class="code-fn">first</span>();
-    <span class="code-kw">if</span> (!$user || !Hash::<span class="code-fn">check</span>($data[<span class="code-str">'password'</span>], $user->password)) {
-        <span class="code-kw">return</span> <span class="code-fn">response</span>()-><span class="code-fn">json</span>([<span class="code-str">'message'</span> => <span class="code-str">'بيانات الدخول غير صحيحة'</span>], 422);
-    }
-    <span class="code-comment">// إصدار توكن مشفر خاص بجلسة تطبيق الهاتف</span>
-    $token = $user-><span class="code-fn">createToken</span>(<span class="code-str">'mobile_app'</span>)->plainTextToken;
-    <span class="code-kw">return</span> <span class="code-fn">response</span>()-><span class="code-fn">json</span>([<span class="code-str">'data'</span> => [<span class="code-str">'token'</span> => $token, <span class="code-str">'user'</span> => $user]]);
-}
-          </div>
+}</code></pre>
         </div>
       </div>
     </div>
 
-    <!-- SLIDE 6 (CODE 2): Concurrency & lockForUpdate -->
-    <div class="slide" data-speaker="المحور الرابع - الأكواد: دقيقة ونصف">
+    <!-- SLIDE 3 (المحاضرة 2: أساسيات Dart والأنواع الصارمة و Null Safety) -->
+    <div class="slide" data-speaker="المحاضرة 2: أساسيات Dart والأنواع الصارمة و Null Safety">
       <div class="slide-header">
         <div>
-          <div class="slide-category">الأكواد التطبيقية لمعمارية Client-Server (2/5)</div>
-          <h2 class="slide-title">5. الحجز الذري ومنع الـ Race Condition (Atomic Concurrency Locking)</h2>
+          <div class="slide-category">المحاضرة 2: أساسيات Dart والأنواع الصارمة و Null Safety</div>
+          <h2 class="slide-title">الأنواع الصارمة (Strict Types) وسلامة المؤشرات الفارغة</h2>
         </div>
-        <div class="slide-speaker">المتحدث 2 (05:30 - 07:00)</div>
+        <div class="slide-speaker">الشريحة 3 من 15</div>
       </div>
       <div class="grid-2">
-        <div class="code-card">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>التحديد الصارم للأنواع (Type Safety):</strong> الاعتماد الكامل على int، double، String، bool، DateTime بدلاً من dynamic.</li><li class="bullet-item"><strong>Sound Null Safety الكامل:</strong> استخدام علامة الاستفهام (?) للحقول التي تحتمل العدم، والكلمة المفتاحية required للمعاملات الإجبارية.</li><li class="bullet-item"><strong>التهيئة المتأخرة (late):</strong> استخدام late Controller مع الودجات لضمان التهيئة الآمنة في initState.</li><li class="bullet-item"><strong>التدقيق الصارم للقيم الحسابية:</strong> حساب الأسعار والكميات والمؤقتات بدقة دون أخطاء في الـ Run-time.</li>
+          </ul>
+        </div>
+        <div class="code-container">
           <div class="code-header">
-            <span class="code-title">📱 عميل الهاتف: طلب إنشاء حجز مؤقت</span>
+            <span class="code-title">💻 نمذجة الأنواع الصارمة في Dart</span>
             <span class="code-lang-tag">Flutter / Dart</span>
           </div>
-          <div class="code-box">
-<span class="code-comment">// frontend/lib/core/network/api_service.dart
-// إرسال طلب حجز دواء مع تحديد مهلة الصلاحية الزمنية</span>
-<span class="code-kw">Future</span>&lt;<span class="code-fn">ReservationModel</span>&gt; createReservation({
-  <span class="code-kw">required int</span> stockId,
-  <span class="code-kw">int</span> quantity = 1,
-  <span class="code-kw">int</span> ttlMinutes = 30, <span class="code-comment">// مهلة الحجز الافتراضية 30 دقيقة</span>
-}) <span class="code-kw">async</span> {
-  <span class="code-kw">final</span> uri = <span class="code-fn">Uri.parse</span>(<span class="code-str">'$baseUrl/reservations'</span>);
-  <span class="code-kw">final</span> res = <span class="code-kw">await</span> http.<span class="code-fn">post</span>(
-    uri,
-    headers: _headers,
-    body: json.<span class="code-fn">encode</span>({
-      <span class="code-str">'pharmacy_medicine_id'</span>: stockId, <span class="code-comment">// معرف الدواء بالصيدلية</span>
-      <span class="code-str">'quantity'</span>: quantity,             <span class="code-comment">// الكمية المطلوبة</span>
-      <span class="code-str">'ttl_minutes'</span>: ttlMinutes,        <span class="code-comment">// مهلة حجز الدواء</span>
-    }),
-  ).<span class="code-fn">timeout</span>(<span class="code-kw">const</span> <span class="code-fn">Duration</span>(seconds: 15));
+          <pre class="code-box"><code>class MedicineModel {
+  final int id;
+  final String tradeName;
+  final String scientificName;
+  final double price;
+  final int availableQuantity;
+  final bool requiresPrescription;
+  final String? imageUrl; // حقل اختياري يقبل null
 
-  <span class="code-kw">if</span> (res.statusCode == 200 || res.statusCode == 201) {
-    <span class="code-kw">final</span> body = json.<span class="code-fn">decode</span>(res.body);
-    <span class="code-kw">final</span> created = ReservationModel.<span class="code-fn">fromJson</span>(body[<span class="code-str">'data'</span>]);
-    _cachedReservations.<span class="code-fn">insert</span>(0, created); <span class="code-comment">// تخزين التذكرة محلياً</span>
-    <span class="code-fn">notifyListeners</span>(); <span class="code-comment">// بدء مؤقت العد التنازلي الحي</span>
-    <span class="code-kw">return</span> created;
-  }
-  <span class="code-kw">throw</span> <span class="code-fn">Exception</span>(<span class="code-str">'تعذر إتمام الحجز'</span>);
-}
-          </div>
-        </div>
-
-        <div class="code-card">
-          <div class="code-header">
-            <span class="code-title">⚙️ الخادم المركزي: قفل الصف التشاؤمي الحصري</span>
-            <span class="code-lang-tag">Laravel / PHP</span>
-          </div>
-          <div class="code-box">
-<span class="code-comment">// backend/app/Services/ReservationService.php</span>
-<span class="code-kw">public function</span> <span class="code-fn">createReservation</span>(<span class="code-kw">int</span> $userId, <span class="code-kw">int</span> $stockId, <span class="code-kw">int</span> $qty): Reservation {
-  <span class="code-comment">// تنفيذ الحجز داخل معاملة ذرية متكاملة (ACID Transaction)</span>
-  <span class="code-kw">return</span> DB::<span class="code-fn">transaction</span>(<span class="code-kw">function</span> () <span class="code-kw">use</span> ($userId, $stockId, $qty) {
-    <span class="code-comment">// 1. قفل الصف تشاؤمياً لمنع تنافس مريضين على نفس العلبة</span>
-    $stock = PharmacyMedicine::<span class="code-fn">where</span>(<span class="code-str">'id'</span>, $stockId)
-      -><span class="code-fn">lockForUpdate</span>() <span class="code-comment">// قفل حصري في InnoDB يمنع Race Condition</span>
-      -><span class="code-fn">firstOrFail</span>();
-
-    <span class="code-comment">// 2. التحقق الذري من توفر الرصيد الفعلي</span>
-    <span class="code-kw">if</span> ($stock->available_quantity < $qty) {
-      <span class="code-kw">throw new</span> <span class="code-fn">Exception</span>(<span class="code-str">'عذراً، الكمية غير متوفرة حالياً'</span>);
-    }
-
-    <span class="code-comment">// 3. الخصم الآمن وتحديث حالة الصنف تلقائياً</span>
-    $stock-><span class="code-fn">decrement</span>(<span class="code-str">'available_quantity'</span>, $qty);
-    <span class="code-kw">if</span> ($stock->available_quantity === 0) {
-      $stock-><span class="code-fn">update</span>([<span class="code-str">'status'</span> => <span class="code-str">'out_of_stock'</span>]);
-    }
-
-    <span class="code-comment">// 4. إنشاء سجل الحجز برمز فريد ومؤقت صلاحية 30 دقيقة</span>
-    <span class="code-kw">return</span> Reservation::<span class="code-fn">create</span>([
-      <span class="code-str">'user_id'</span> => $userId, <span class="code-str">'pharmacy_id'</span> => $stock->pharmacy_id,
-      <span class="code-str">'reservation_code'</span> => <span class="code-str">'RES-'</span>.<span class="code-fn">strtoupper</span>(Str::<span class="code-fn">random</span>(6)),
-      <span class="code-str">'status'</span> => <span class="code-str">'pending'</span>, <span class="code-str">'expires_at'</span> => <span class="code-fn">now</span>()-><span class="code-fn">addMinutes</span>(30),
-    ]);
+  MedicineModel({
+    required this.id,
+    required this.tradeName,
+    required this.scientificName,
+    required this.price,
+    required this.availableQuantity,
+    this.requiresPrescription = false,
+    this.imageUrl,
   });
-}
-          </div>
+
+  bool get isInStock =&gt; availableQuantity &gt; 0;
+}</code></pre>
         </div>
       </div>
     </div>
 
-    <!-- SLIDE 7 (CODE 3): Spherical GeoSearch & Haversine -->
-    <div class="slide" data-speaker="المحور الرابع - الأكواد: دقيقة واحدة">
+    <!-- SLIDE 4 (المحاضرة 3: البرمجة كائنية التوجه OOP ونمذجة البيانات) -->
+    <div class="slide" data-speaker="المحاضرة 3: البرمجة كائنية التوجه OOP ونمذجة البيانات">
       <div class="slide-header">
         <div>
-          <div class="slide-category">الأكواد التطبيقية لمعمارية Client-Server (3/5)</div>
-          <h2 class="slide-title">6. الاستعلام الجغرافي الكروي (Spherical GeoSearch & Haversine)</h2>
+          <div class="slide-category">المحاضرة 3: البرمجة كائنية التوجه OOP ونمذجة البيانات</div>
+          <h2 class="slide-title">كلاسات النماذج، المشيدات المسماة، ودوال التحويل Serialization</h2>
         </div>
-        <div class="slide-speaker">المتحدث 2 (07:00 - 08:00)</div>
+        <div class="slide-speaker">الشريحة 4 من 15</div>
       </div>
       <div class="grid-2">
-        <div class="code-card">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>مبادئ OOP:</strong> التغليف (Encapsulation) وتحديد الخصائص كـ final لمنع التعديل غير المقصود.</li><li class="bullet-item"><strong>المشيدات المسماة و Factory Constructors:</strong> دوال بناء مخصصة لتحويل البيانات من الـ JSON والـ Map.</li><li class="bullet-item"><strong>التسلسل المزدوج (Dual Serialization):</strong> دوال fromMap و toMap لتخزين واسترجاع السجلات في قاعدة بيانات SQLite المحلية.</li><li class="bullet-item"><strong>التكامل مع الـ REST API:</strong> دوال fromJson و toJson لتبادل البيانات مع الخادم المركزي.</li>
+          </ul>
+        </div>
+        <div class="code-container">
           <div class="code-header">
-            <span class="code-title">📱 عميل الهاتف: إرسال الإحداثيات ونصف القطر</span>
+            <span class="code-title">💻 lib/data/models/saved_medicine_model.dart</span>
             <span class="code-lang-tag">Flutter / Dart</span>
           </div>
-          <div class="code-box">
-<span class="code-comment">// frontend/lib/core/network/api_service.dart
-// تمرير إحداثيات GPS الحالية ونصف قطر البحث في الـ Query String</span>
-<span class="code-kw">Future</span>&lt;<span class="code-kw">List</span>&lt;<span class="code-fn">MedicineSearchItem</span>&gt;&gt; searchMedicines({
-  <span class="code-kw">String</span>? query, <span class="code-kw">double</span>? latitude, <span class="code-kw">double</span>? longitude, <span class="code-kw">double</span> radiusKm = 20.0,
-}) <span class="code-kw">async</span> {
-  <span class="code-kw">final</span> queryParams = &lt;<span class="code-kw">String</span>, <span class="code-kw">String</span>&gt;{
-    <span class="code-kw">if</span> (query != <span class="code-kw">null</span>) <span class="code-str">'q'</span>: query,                     <span class="code-comment">// اسم الدواء المطلوب</span>
-    <span class="code-kw">if</span> (latitude != <span class="code-kw">null</span>) <span class="code-str">'lat'</span>: latitude.<span class="code-fn">toString</span>(),  <span class="code-comment">// خط العرض لموقع المريض</span>
-    <span class="code-kw">if</span> (longitude != <span class="code-kw">null</span>) <span class="code-str">'lng'</span>: longitude.<span class="code-fn">toString</span>(),<span class="code-comment">// خط الطول لموقع المريض</span>
-    <span class="code-str">'radius'</span>: radiusKm.<span class="code-fn">toString</span>(),                     <span class="code-comment">// نصف القطر الأقصى (كم)</span>
+          <pre class="code-box"><code>class SavedMedicineModel {
+  final int? id;
+  final String name;
+  final String scientificName;
+  final double price;
+  final String pharmacyName;
+  final String savedAt;
+
+  SavedMedicineModel({
+    this.id,
+    required this.name,
+    required this.scientificName,
+    required this.price,
+    required this.pharmacyName,
+    required this.savedAt,
+  });
+
+  // تحويل من Map (SQLite Query Result) إلى Object
+  factory SavedMedicineModel.fromMap(Map&lt;String, dynamic&gt; map) {
+    return SavedMedicineModel(
+      id: map['id'] as int?,
+      name: map['name'] as String,
+      scientificName: map['scientific_name'] as String,
+      price: (map['price'] as num).toDouble(),
+      pharmacyName: map['pharmacy_name'] as String,
+      savedAt: map['saved_at'] as String,
+    );
+  }
+
+  // تحويل من Object إلى Map للتخزين في SQLite
+  Map&lt;String, dynamic&gt; toMap() =&gt; {
+    'id': id,
+    'name': name,
+    'scientific_name': scientificName,
+    'price': price,
+    'pharmacy_name': pharmacyName,
+    'saved_at': savedAt,
   };
-
-  <span class="code-kw">final</span> uri = <span class="code-fn">Uri.parse</span>(<span class="code-str">'$baseUrl/medicines/search'</span>)
-      .<span class="code-fn">replace</span>(queryParameters: queryParams);
-
-  <span class="code-kw">final</span> res = <span class="code-kw">await</span> http.<span class="code-fn">get</span>(uri, headers: _headers);
-  <span class="code-kw">final</span> body = json.<span class="code-fn">decode</span>(utf8.<span class="code-fn">decode</span>(res.bodyBytes));
-  <span class="code-comment">// تحويل استجابة الـ JSON لقائمة صيدليات مرتبة بالأمتار</span>
-  <span class="code-kw">return</span> (body[<span class="code-str">'data'</span>] <span class="code-kw">as List</span>)
-      .<span class="code-fn">map</span>((item) => MedicineSearchItem.<span class="code-fn">fromJson</span>(item))
-      .<span class="code-fn">toList</span>();
-}
-          </div>
-        </div>
-
-        <div class="code-card">
-          <div class="code-header">
-            <span class="code-title">⚙️ الخادم: معادلة هافرسين وفرز الأقرب</span>
-            <span class="code-lang-tag">Laravel / PHP</span>
-          </div>
-          <div class="code-box">
-<span class="code-comment">// backend/app/Repositories/Eloquent/EloquentMedicineRepository.php
-// تطبيق خوارزمية هافرسين الرياضية لحساب المسافة الكروية الحقيقية</span>
-<span class="code-kw">private function</span> <span class="code-fn">calculateHaversineDistance</span>(<span class="code-kw">float</span> $lat1, <span class="code-kw">float</span> $lon1, <span class="code-kw">float</span> $lat2, <span class="code-kw">float</span> $lon2): <span class="code-kw">float</span> {
-    $earthRadiusKm = 6371.0; <span class="code-comment">// نصف قطر كوكب الأرض بالكيلومتر</span>
-    $dLat = <span class="code-fn">deg2rad</span>($lat2 - $lat1); <span class="code-comment">// تحويل فرق درجات العرض إلى راديان</span>
-    $dLon = <span class="code-fn">deg2rad</span>($lon2 - $lon1); <span class="code-comment">// تحويل فرق درجات الطول إلى راديان</span>
-    <span class="code-comment">// معادلة هافرسين المثلثية الكروية</span>
-    $a = <span class="code-fn">sin</span>($dLat / 2) * <span class="code-fn">sin</span>($dLat / 2) +
-         <span class="code-fn">cos</span>(<span class="code-fn">deg2rad</span>($lat1)) * <span class="code-fn">cos</span>(<span class="code-fn">deg2rad</span>($lat2)) *
-         <span class="code-fn">sin</span>($dLon / 2) * <span class="code-fn">sin</span>($dLon / 2);
-    $c = 2 * <span class="code-fn">atan2</span>(<span class="code-fn">sqrt</span>($a), <span class="code-fn">sqrt</span>(1 - $a));
-    <span class="code-kw">return</span> $earthRadiusKm * $c; <span class="code-comment">// الناتج: المسافة الواقعية المستقيمة (كم)</span>
-}
-
-<span class="code-comment">// تصفية الصيدليات ضمن النطاق وفرز النتائج من الأقرب إلى الأبعد للمريض</span>
-<span class="code-kw">return</span> $collection-><span class="code-fn">filter</span>(<span class="code-kw">function</span> ($item) <span class="code-kw">use</span> ($radiusKm) {
-    <span class="code-kw">return</span> $item->distance_km <= $radiusKm; <span class="code-comment">// استبعاد الصيدليات البعيدة</span>
-})-><span class="code-fn">sortBy</span>(<span class="code-str">'distance_km'</span>)-><span class="code-fn">values</span>();         <span class="code-comment">// فرز تصاعدي حسب المسافة</span>
-          </div>
+}</code></pre>
         </div>
       </div>
     </div>
 
-    <!-- SLIDE 8 (CODE 4): Real-Time Polling & Synchronization -->
-    <div class="slide" data-speaker="المحور الرابع - الأكواد: دقيقة واحدة">
+    <!-- SLIDE 5 (المحاضرة 4: المفاهيم المتقدمة: المكسينات، التعدادات، والاستثناءات) -->
+    <div class="slide" data-speaker="المحاضرة 4: المفاهيم المتقدمة: المكسينات، التعدادات، والاستثناءات">
       <div class="slide-header">
         <div>
-          <div class="slide-category">الأكواد التطبيقية لمعمارية Client-Server (4/5)</div>
-          <h2 class="slide-title">7. المزامنة اللحظية الحية (Real-Time State Polling & Live Feed)</h2>
+          <div class="slide-category">المحاضرة 4: المفاهيم المتقدمة: المكسينات، التعدادات، والاستثناءات</div>
+          <h2 class="slide-title">المكسينات (Mixins)، التعدادات (Enums)، ومعالجة الاستثناءات المخصصة</h2>
         </div>
-        <div class="slide-speaker">المتحدث 2 (08:00 - 09:00)</div>
+        <div class="slide-speaker">الشريحة 5 من 15</div>
       </div>
       <div class="grid-2">
-        <div class="code-card">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>مكسينات إعادة الاستخدام (Mixins):</strong> بناء ValidationMixin لإعادة استخدام دوال التحقق من صحة البريد وكلمة المرور في كافة شاشات الإدخال.</li><li class="bullet-item"><strong>التعدادات الصارمة (Enums):</strong> تعداد ReservationStatus لتمثيل حالات الحجز (pending, confirmed, cancelled, expired) مع دوال مساعدة لترجمة النصوص وألوان الحالات.</li><li class="bullet-item"><strong>كلاسات الاستثناءات المخصصة:</strong> كلاس AppException ومشتقاته (NetworkException, AuthException) لعرض رسائل خطأ واضحة باللغة العربية.</li>
+          </ul>
+        </div>
+        <div class="code-container">
           <div class="code-header">
-            <span class="code-title">📱 عميل الهاتف: استطلاع التذكرة التلقائي</span>
+            <span class="code-title">💻 lib/core/utils/validation_mixin.dart & app_enums.dart</span>
             <span class="code-lang-tag">Flutter / Dart</span>
           </div>
-          <div class="code-box">
-<span class="code-comment">// frontend/lib/presentation/screens/reservation_pass_screen.dart
-// استطلاع دوري لحالة الحجز بالخلفية لاقتناص تأكيد الصيدلي فوراً</span>
-<span class="code-kw">void</span> _startStatusPolling() {
-  _pollTimer = <span class="code-fn">Timer.periodic</span>(<span class="code-kw">const</span> <span class="code-fn">Duration</span>(seconds: 2), (t) <span class="code-kw">async</span> {
-    <span class="code-comment">// استعلام الخادم عن الحالة الحالية للتذكرة بواسطة كود الحجز</span>
-    <span class="code-kw">final</span> fresh = <span class="code-kw">await</span> ApiService()
-        .<span class="code-fn">getReservationDetails</span>(_reservation.reservationCode);
+          <pre class="code-box"><code>// مكسين التحقق من صحة المدخلات
+mixin ValidationMixin {
+  String? validateEmail(String? val) {
+    if (val == null || val.trim().isEmpty) return 'يرجى إدخال البريد الإلكتروني';
+    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(val)) {
+      return 'صيغة البريد الإلكتروني غير صالحة';
+    }
+    return null;
+  }
+}
 
-    <span class="code-kw">if</span> (fresh != <span class="code-kw">null</span> && mounted) {
-      <span class="code-comment">// التحقق مما إذا تم تأكيد تسليم الدواء بالويب</span>
-      <span class="code-kw">final</span> becameCompleted = (_reservation.status != <span class="code-str">'completed'</span>) 
-          && (fresh.status == <span class="code-str">'completed'</span>);
-      <span class="code-fn">setState</span>(() {
-        _reservation = fresh; <span class="code-comment">// تحديث التذكرة في واجهة المريض</span>
-        _remainingSeconds = fresh.currentRemainingSeconds;
+// تعداد الحالات البرمجية للحجز الدوائي
+enum ReservationStatus { pending, confirmed, cancelled, expired }
+
+extension ReservationStatusX on ReservationStatus {
+  String get arabicLabel {
+    switch (this) {
+      case ReservationStatus.pending: return 'قيد الانتظار';
+      case ReservationStatus.confirmed: return 'تم التسليم والمحاسبة';
+      case ReservationStatus.cancelled: return 'ملغي';
+      case ReservationStatus.expired: return 'منتهي الصلاحية';
+    }
+  }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6 (المحاضرة 5: الودجات الأساسية ودورة الحياة وإدارة الحالة) -->
+    <div class="slide" data-speaker="المحاضرة 5: الودجات الأساسية ودورة الحياة وإدارة الحالة">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 5: الودجات الأساسية ودورة الحياة وإدارة الحالة</div>
+          <h2 class="slide-title">الودجات الأساسية، دورة حياة الودجت، وإدارة الحالة بـ setState</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 6 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>StatelessWidget مقابل StatefulWidget:</strong> فصل الودجات الثابتة لعرض البيانات عن الودجات التفاعلية ذات الحالة المتغيرة.</li><li class="bullet-item"><strong>دورة حياة الودجت (Lifecycle):</strong> تهيئة المتغيرات والاشتراكات في initState()، وإلغاء تحرير الموارد في dispose().</li><li class="bullet-item"><strong>إدارة الحالة اللحظية بـ setState():</strong> تحديث الواجهات فورياً عند تغيير مدخلات البحث، أو تفعيل الوضع الليلي، أو تغيير عدادات الحجز.</li><li class="bullet-item"><strong>ودجات التخطيط الأساسية:</strong> Scaffold، Container، Row، Column، Padding، SingleChildScrollView.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 تطبيق دورة الحياة وإدارة الحالة التفاعلية</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>class MedicineSearchScreen extends StatefulWidget {
+  const MedicineSearchScreen({super.key});
+
+  @override
+  State&lt;MedicineSearchScreen&gt; createState() =&gt; _MedicineSearchScreenState();
+}
+
+class _MedicineSearchScreenState extends State&lt;MedicineSearchScreen&gt; {
+  late TextEditingController _searchCtrl;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchCtrl = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose(); // منع تسريب الذاكرة (Memory Leak)
+    super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    setState(() {
+      _isLoading = true; // إعادة بناء الواجهة لعرض مؤشر التحميل
+    });
+  }
+  ...
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7 (المحاضرة 6: الكروت والقوائم التفاعلية والوسائط) -->
+    <div class="slide" data-speaker="المحاضرة 6: الكروت والقوائم التفاعلية والوسائط">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 6: الكروت والقوائم التفاعلية والوسائط</div>
+          <h2 class="slide-title">بطاقات الأدوية (Cards)، القوائم المعزولة، وأزرار التفاعل</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 7 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>ودجت Card المخصص:</strong> بناء MedicineCardWidget بحواف منحنية (RoundedRectangleBorder) مع ظلال ناعمة وتنسيق طبي مميز.</li><li class="bullet-item"><strong>القوائم عالية الأداء (ListView.builder):</strong> بناء قوائم الأدوية مع ميزة إعادة التدوير لضمان سرعة التمرير وسلاسة الأداء في القوائم الطويلة.</li><li class="bullet-item"><strong>الشبكات التفاعلية (GridView.builder):</strong> عرض الأدوية في شبكة متجاوبة للأجهزة اللوحية وشاشات العرض الواسعة.</li><li class="bullet-item"><strong>أزرار الإجراءات المتنوعة:</strong> أزرار ElevatedButton لحجز الدواء، OutlinedButton لإضافة الدواء لقاعدة SQLite المحلية، و IconButton للإجراءات السريعة.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/presentation/widgets/medicine_card_widget.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>Widget buildMedicineCard(BuildContext context, MedicineModel med) {
+  return Card(
+    elevation: 2,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    child: Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(med.tradeName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              Text('${med.price.toStringAsFixed(0)} ر.ي', style: TextStyle(color: Theme.of(context).primaryColor, fontWeight: FontWeight.bold)),
+            ],
+          ),
+          Text(med.scientificName, style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: med.isInStock ? () =&gt; _reserve(med) : null,
+                  icon: const Icon(Icons.bookmark_add_outlined),
+                  label: Text(med.isInStock ? 'حجز فوري (30 د)' : 'غير متوفر'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.filledTonal(
+                icon: const Icon(Icons.star_border),
+                onPressed: () =&gt; _saveLocally(med),
+                tooltip: 'حفظ محلي في SQLite',
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8 (المحاضرة 7: الهيكل الأساسي والتنقل والـ Drawer) -->
+    <div class="slide" data-speaker="المحاضرة 7: الهيكل الأساسي والتنقل والـ Drawer">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 7: الهيكل الأساسي والتنقل والـ Drawer</div>
+          <h2 class="slide-title">شريط التطبيق (AppBar) والقائمة الجانبية المخصصة (Custom AppDrawer)</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 8 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>شريط التطبيق Scaffold AppBar:</strong> شريط تنقل علوي يحتوي أيقونات الإشعارات وحالة الاتصال وزر فتح القائمة الجانبية.</li><li class="bullet-item"><strong>القائمة الجانبية الكاملة AppDrawerWidget:</strong> تطبيق كافة معايير المحاضرة السابعة بإنشاء Drawer مخصص يحتوي:</li><li class="bullet-item">• <strong>ترويسة المستخدم (UserAccountsDrawerHeader):</strong> اسم المريض والبريد الإلكتروني وأيقونة الحساب الموثق.</li><li class="bullet-item">• <strong>عداد الحجوزات النشطة (Badge):</strong> مؤشر رقمي بارز لعدد التذاكر الجارية.</li><li class="bullet-item">• <strong>مفتاح تبديل الثيم المباشر (SwitchListTile):</strong> التبديل اللحظي بين الوضع الفاتح والليلي.</li><li class="bullet-item">• <strong>روابط التنقل الرسمية:</strong> أدوية محفوظة أوفلاين، تذاكر الحجز، الصيدليات، وتسجيل الخروج.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/presentation/widgets/app_drawer_widget.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>class AppDrawerWidget extends StatelessWidget {
+  const AppDrawerWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          UserAccountsDrawerHeader(
+            accountName: const Text('خالد علي أحمد (مريض موثق)'),
+            accountEmail: const Text('patient@pharmaconnect.ye'),
+            currentAccountPicture: const CircleAvatar(child: Icon(Icons.person, size: 36)),
+            decoration: BoxDecoration(color: Theme.of(context).primaryColor),
+          ),
+          ListTile(
+            leading: const Icon(Icons.bookmark_outline),
+            title: const Text('أدويتي المحفوظة (أوفلاين)'),
+            trailing: const Chip(label: Text('SQLite')),
+            onTap: () =&gt; Navigator.push(context, MaterialPageRoute(builder: (_) =&gt; const SavedMedicinesScreen())),
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.dark_mode_outlined),
+            title: const Text('الوضع الليلي'),
+            value: Theme.of(context).brightness == Brightness.dark,
+            onChanged: (val) =&gt; _toggleTheme(val),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.logout, color: Colors.red),
+            title: const Text('تسجيل الخروج', style: TextStyle(color: Colors.red)),
+            onTap: () =&gt; _handleLogout(context),
+          ),
+        ],
+      ),
+    );
+  }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9 (المحاضرة 8: البرمجة غير المتزامنة والاتصال بالشبكة) -->
+    <div class="slide" data-speaker="المحاضرة 8: البرمجة غير المتزامنة والاتصال بالشبكة">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 8: البرمجة غير المتزامنة والاتصال بالشبكة</div>
+          <h2 class="slide-title">البرمجة غير المتزامنة (Async/Await) واستهلاك RESTful APIs</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 9 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>البرمجة غير المتزامنة (Future & Async/Await):</strong> استدعاء مسارات الخادم في الخلفية دون تجميد واجهة المستخدم (Non-blocking UI).</li><li class="bullet-item"><strong>حزمة http وعزل الطبقات:</strong> إرسال طلبات GET و POST مع الترويسات وتوكن Sanctum Bearer Token المشفر.</li><li class="bullet-item"><strong>ودجت بناء المستقبل FutureBuilder:</strong> التعامل البرمجي الاحترافي مع الحالات الثلاث: حالة الانتظار (CircularProgressIndicator)، حالة النجاح (عرض البيانات)، وحالة الفشل (عرض رسالة الخطأ وزر إعادة المحاولة).</li><li class="bullet-item"><strong>معالجة الاستثناءات وانقطاع الشبكة:</strong> التقاط أخطاء SocketException و TimeoutException بكتل try/catch.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 استهلاك مسارات الـ API عبر FutureBuilder</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>FutureBuilder&lt;List&lt;MedicineModel&gt;&gt;(
+  future: ApiService.searchMedicines(query: _searchQuery),
+  builder: (context, snapshot) {
+    // 1. حالة جاري التحميل
+    if (snapshot.connectionState == ConnectionState.waiting) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    // 2. حالة حدوث خطأ أو انقطاع اتصال
+    if (snapshot.hasError) {
+      return Center(
+        child: Column(
+          children: [
+            const Icon(Icons.cloud_off, size: 48, color: Colors.orange),
+            Text('تعذر الاتصال بالخادم: ${snapshot.error}'),
+            ElevatedButton(onPressed: () =&gt; setState((){}), child: const Text('إعادة المحاولة')),
+          ],
+        ),
+      );
+    }
+    // 3. حالة اكتمال البيانات بنجاح
+    final medicines = snapshot.data ?? [];
+    return ListView.builder(
+      itemCount: medicines.length,
+      itemBuilder: (ctx, i) =&gt; MedicineCardWidget(medicine: medicines[i]),
+    );
+  },
+)</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10 (المحاضرة 9: قواعد البيانات المحلية أوفلاين مع SQFlite) -->
+    <div class="slide" data-speaker="المحاضرة 9: قواعد البيانات المحلية أوفلاين مع SQFlite">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 9: قواعد البيانات المحلية أوفلاين مع SQFlite</div>
+          <h2 class="slide-title">قاعدة البيانات المحلية SQLite بنمط المفرد (CRUD Operations)</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 10 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>حزمة sqflite مع نمط المفرد (Singleton Pattern):</strong> ضمان وجود نسخة واحدة نشطة من اتصال قاعدة البيانات في التطبيق.</li><li class="bullet-item"><strong>إنشاء الجداول والاستعلامات الخام:</strong> جدول saved_medicines لتخزين أدوية المريض المفضلة محلياً.</li><li class="bullet-item"><strong>تنفيذ عمليات الـ CRUD كاملة:</strong></li><li class="bullet-item">• الإدراج (Create): ميثود insertMedicine() لحفظ دواء جديد.</li><li class="bullet-item">• القراءة (Read): ميثود getSavedMedicines() لفرز الأدوية تنازلياً.</li><li class="bullet-item">• التعديل (Update): ميثود updateMedicine() لتعديل الملاحظات والأسعار.</li><li class="bullet-item">• الحذف (Delete): ميثود deleteMedicine() مع تحديث فوري للقائمة.</li><li class="bullet-item"><strong>حوار الإضافة المخصص SavedMedicineDialog:</strong> نافذة showDialog للتحقق من صحة المدخلات وإرسال السجل لقاعدة البيانات.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/data/local/database_helper.dart (كلاس المفرد وعمليات CRUD)</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>class DatabaseHelper {
+  // نمط المفرد (Singleton Pattern)
+  static final DatabaseHelper instance = DatabaseHelper._init();
+  static Database? _database;
+  DatabaseHelper._init();
+
+  Future&lt;Database&gt; get database async {
+    if (_database != null) return _database!;
+    _database = await _initDB('pharma_local.db');
+    return _database!;
+  }
+
+  // إنشاء جدول الأدوية المحفوظة محلياً
+  Future _createDB(Database db, int version) async {
+    await db.execute('''
+      CREATE TABLE saved_medicines (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        scientific_name TEXT NOT NULL,
+        price REAL NOT NULL,
+        pharmacy_name TEXT NOT NULL,
+        saved_at TEXT NOT NULL
+      )
+    ''');
+  }
+
+  // عمليات الـ CRUD الأربع:
+  Future&lt;int&gt; insert(SavedMedicineModel med) async {
+    final db = await instance.database;
+    return await db.insert('saved_medicines', med.toMap());
+  }
+
+  Future&lt;List&lt;SavedMedicineModel&gt;&gt; getAll() async {
+    final db = await instance.database;
+    final result = await db.query('saved_medicines', orderBy: 'id DESC');
+    return result.map((map) =&gt; SavedMedicineModel.fromMap(map)).toList();
+  }
+
+  Future&lt;int&gt; delete(int id) async {
+    final db = await instance.database;
+    return await db.delete('saved_medicines', where: 'id = ?', whereArgs: [id]);
+  }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 11 (المحاضرة 10: عناصر الاختيار والتحكم بالقوائم والتصفية) -->
+    <div class="slide" data-speaker="المحاضرة 10: عناصر الاختيار والتحكم بالقوائم والتصفية">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 10: عناصر الاختيار والتحكم بالقوائم والتصفية</div>
+          <h2 class="slide-title">عناصر الإدخال والاختيار (Dropdown, Radio, Checkbox, Switch)</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 11 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>بطاقة التصفية الشاملة MedicineFilterCard:</strong> تطبيق كافة عناصر الاختيار الواردة في المحاضرة العاشرة في مكون واحد متماسك:</li><li class="bullet-item">• <strong>القوائم المنسدلة (DropdownButtonFormField):</strong> لاختيار المحافظة والمنطقة ونوع العبوة الدوائية.</li><li class="bullet-item">• <strong>أزرار الراديو (RadioListTile):</strong> لترتيب نتائج البحث (حسب الأرخص سعراً أو الأقرب جغرافياً).</li><li class="bullet-item">• <strong>مربعات الاختيار (CheckboxListTile):</strong> لتصفية الأدوية حسب اشتراط الوصفة الطبية (Rx Only).</li><li class="bullet-item">• <strong>مفاتيح التبديل السريعة (SwitchListTile):</strong> لعرض الصيدليات المناوبة والمفتوحة حالياً فقط.</li><li class="bullet-item">• <strong>أزرار الحفظ وإعادة الضبط:</strong> لإلغاء التصفية أو تطبيق المعايير بنقرة واحدة.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/presentation/widgets/medicine_filter_card.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>// 1. القائمة المنسدلة لاختيار المنطقة
+DropdownButtonFormField&lt;String&gt;(
+  value: selectedDistrict,
+  decoration: const InputDecoration(labelText: 'اختر المنطقة / المديرية'),
+  items: districts.map((d) =&gt; DropdownMenuItem(value: d, child: Text(d))).toList(),
+  onChanged: (val) =&gt; setState(() =&gt; selectedDistrict = val),
+),
+
+// 2. أزرار الراديو لترتيب النتائج
+RadioListTile&lt;SortOption&gt;(
+  title: const Text('الأرخص سعراً أولاً'),
+  value: SortOption.priceAsc,
+  groupValue: selectedSort,
+  onChanged: (val) =&gt; setState(() =&gt; selectedSort = val!),
+),
+
+// 3. مربع الاختيار للوصفات الطبية
+CheckboxListTile(
+  title: const Text('أدوية تصرف بدون وصفة طبية فقط (OTC)'),
+  value: filterOtcOnly,
+  onChanged: (val) =&gt; setState(() =&gt; filterOtcOnly = val ?? false),
+),
+
+// 4. مفتاح التبديل للصيدليات المفتوحة
+SwitchListTile(
+  title: const Text('صيدليات مفتوحة الآن فقط'),
+  value: openOnly,
+  onChanged: (val) =&gt; setState(() =&gt; openOnly = val),
+)</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 12 (ميزة إضافية نوعية: محرك عداد الحجز التفاعلي TTL) -->
+    <div class="slide" data-speaker="ميزة إضافية نوعية: محرك عداد الحجز التفاعلي TTL">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">ميزة إضافية نوعية: محرك عداد الحجز التفاعلي TTL</div>
+          <h2 class="slide-title">مؤقت الحجز المؤقت الذكي (30 دقيقة) والمزامنة الحية بـ Timer.periodic</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 12 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>مؤقت العد التنازلي التفاعلي (Timer.periodic):</strong> احتساب الـ 30 دقيقة المتبقية ثانية بثانية وتحديث واجهة التذكرة.</li><li class="bullet-item"><strong>شريط التقدم البصري (LinearProgressIndicator):</strong> تلوين المؤشر تدريجياً من الأخضر الزمردي إلى البرتقالي ثم الأحمر عند اقتراب النفاذ.</li><li class="bullet-item"><strong>التذكرة الذكية المشفرة:</strong> توليد رمز الاستلام السريع ورقم التذكرة المشفر لإبرازه للصيدلي.</li><li class="bullet-item"><strong>الاستطلاع التلقائي في الخلفية (Polling Sync):</strong> الاستعلام كل ثانيتين عن حالة التذكرة؛ وفور تأكيد الصيدلي بالويب تتحول الشاشة فوراً لشارة النجاح الخضراء.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/presentation/screens/reservation_details_screen.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>void startReservationTimer(DateTime expiresAt) {
+  _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    final now = DateTime.now();
+    final remaining = expiresAt.difference(now);
+    
+    if (remaining.isNegative) {
+      timer.cancel();
+      setState(() {
+        _isExpired = true; // تحول التذكرة لمنتهية الصلاحية
       });
-
-      <span class="code-kw">if</span> (becameCompleted) {
-        t.<span class="code-fn">cancel</span>(); <span class="code-comment">// إيقاف الاستطلاع لتوفير موارد الجهاز والشبكة</span>
-        HapticFeedback.<span class="code-fn">heavyImpact</span>(); <span class="code-comment">// اهتزاز تفاعلي لتنبيه المريض</span>
-        _showSuccessBadge(); <span class="code-comment">// إظهار شارة الاستلام الخضراء</span>
-      }
+    } else {
+      setState(() {
+        _formattedTime = '${remaining.inMinutes}:${(remaining.inSeconds % 60).toString().padLeft(2, '0')}';
+        _progress = remaining.inSeconds / (30 * 60); // احتساب نسبة التقدم
+      });
     }
   });
-}
-          </div>
+}</code></pre>
         </div>
+      </div>
+    </div>
 
-        <div class="code-card">
+    <!-- SLIDE 13 (ميزة إضافية نوعية: نظام التصميم الطبي المزدوج) -->
+    <div class="slide" data-speaker="ميزة إضافية نوعية: نظام التصميم الطبي المزدوج">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">ميزة إضافية نوعية: نظام التصميم الطبي المزدوج</div>
+          <h2 class="slide-title">نظام الألوان والسمات (ThemeData) والتبديل السلس بين الفاتح والليلي</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 13 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>تخصيص ThemeData الشامل:</strong> تعريف لوحة ألوان طبية معتمدة (#0D9488 و #065F46) مع الأبيض الصافي.</li><li class="bullet-item"><strong>دعم الوضع الليلي الطبي (Medical Dark Mode):</strong> خلفيات كحلية داكنة (#0F172A) مع الحفاظ على وضوح التباين والراحة البصرية.</li><li class="bullet-item"><strong>تخصيص مكونات فلاتر المركزية:</strong> ضبط نمط AppBarTheme، و CardTheme، و ElevatedButtonThemeData، و InputDecorationTheme مركزياً.</li><li class="bullet-item"><strong>الوصولية وسهولة القراءة (WCAG 2.1 AA):</strong> ضبط أحجام الخطوط ونسب التباين العالية للقراءة المريحة لكبار السن والمرضى.</li>
+          </ul>
+        </div>
+        <div class="code-container">
           <div class="code-header">
-            <span class="code-title">🖥️ بوابة الويب: التحديث التلقائي اللحظي للجدول</span>
-            <span class="code-lang-tag">Blade / JavaScript</span>
+            <span class="code-title">💻 lib/core/theme/app_theme.dart (تكوين السمات المزدوجة)</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
           </div>
-          <div class="code-box">
-<span class="code-comment">// backend/resources/views/pharmacy/reservations.blade.php
-// فحص دوري كل 5 ثوانٍ لتحديث جدول الحجوزات دون إعادة تحميل الصفحة</span>
-<span class="code-kw">async function</span> <span class="code-fn">fetchLatestReservations</span>() {
-    <span class="code-kw">try</span> {
-        <span class="code-comment">// 1. جلب شريحة الـ HTML المحدثة للحجوزات الواردة من السيرفر</span>
-        <span class="code-kw">const</span> res = <span class="code-kw">await</span> <span class="code-fn">fetch</span>(<span class="code-str">'/pharmacy/reservations/live-feed'</span>);
-        <span class="code-kw">if</span> (res.ok) {
-            <span class="code-kw">const</span> htmlText = <span class="code-kw">await</span> res.<span class="code-fn">text</span>();
-            <span class="code-kw">const</span> parser = <span class="code-kw">new</span> <span class="code-fn">DOMParser</span>();
-            <span class="code-kw">const</span> doc = parser.<span class="code-fn">parseFromString</span>(htmlText, <span class="code-str">'text/html'</span>);
-            <span class="code-kw">const</span> newWrap = doc.<span class="code-fn">getElementById</span>(<span class="code-str">'reservations-table-wrapper'</span>);
-            <span class="code-kw">const</span> currWrap = document.<span class="code-fn">getElementById</span>(<span class="code-str">'reservations-table-wrapper'</span>);
-            
-            <span class="code-comment">// 2. تحديث DOM فقط في حال وجود حجز جديد أو تغيير حالة</span>
-            <span class="code-kw">if</span> (newWrap && currWrap && currWrap.innerHTML !== newWrap.innerHTML) {
-                currWrap.innerHTML = newWrap.innerHTML; <span class="code-comment">// تحديث الجدول آلياً</span>
-            }
-        }
-    } <span class="code-kw">catch</span> (err) {
-        console.<span class="code-fn">warn</span>(<span class="code-str">'Auto-sync check failed:'</span>, err); <span class="code-comment">// معالجة صامتة لانقطاع الاتصال</span>
-    }
-}
-<span class="code-fn">setInterval</span>(fetchLatestReservations, 5000); <span class="code-comment">// تكرار الفحص دورياً كل 5 ثوانٍ</span>
-          </div>
+          <pre class="code-box"><code>class AppTheme {
+  static const Color primaryGreen = Color(0xFF0D9488);
+  static const Color darkGreen = Color(0xFF065F46);
+
+  // الثيم النهاري الفاتح
+  static ThemeData get lightTheme =&gt; ThemeData(
+    useMaterial3: true,
+    fontFamily: 'Cairo',
+    brightness: Brightness.light,
+    colorScheme: ColorScheme.fromSeed(seedColor: primaryGreen, primary: primaryGreen),
+    scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+    appBarTheme: const AppBarTheme(backgroundColor: primaryGreen, foregroundColor: Colors.white, elevation: 0),
+    cardTheme: CardTheme(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), elevation: 2),
+  );
+
+  // الثيم الليلي الداكن
+  static ThemeData get darkTheme =&gt; ThemeData(
+    useMaterial3: true,
+    fontFamily: 'Cairo',
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: const Color(0xFF0F172A),
+    colorScheme: const ColorScheme.dark(primary: primaryGreen, surface: Color(0xFF1E293B)),
+  );
+}</code></pre>
         </div>
       </div>
     </div>
 
-    <!-- SLIDE 9 (CODE 5): B2B Partner API -->
-    <div class="slide" data-speaker="المحور الرابع - الأكواد: دقيقة واحدة">
+    <!-- SLIDE 14 (ميزة إضافية نوعية: بوابة ربط الصيدليات B2B) -->
+    <div class="slide" data-speaker="ميزة إضافية نوعية: بوابة ربط الصيدليات B2B">
       <div class="slide-header">
         <div>
-          <div class="slide-category">الأكواد التطبيقية لمعمارية Client-Server (5/5)</div>
-          <h2 class="slide-title">8. بوابة الربط المحاسبي (B2B Partner ERP Integration API)</h2>
+          <div class="slide-category">ميزة إضافية نوعية: بوابة ربط الصيدليات B2B</div>
+          <h2 class="slide-title">واجهة طلب الربط البرمجي لأنظمة الصيدليات (TabBar & TabBarView)</h2>
         </div>
-        <div class="slide-speaker">المتحدث 3 (09:00 - 10:00)</div>
+        <div class="slide-speaker">الشريحة 14 من 15</div>
       </div>
       <div class="grid-2">
-        <div class="code-card">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>ودجات التبويب المتقدمة:</strong> استخدام DefaultTabController مع TabBar و TabBarView للتنقل بين شاشات الربط والتوثيق البرمجي والـ Endpoints.</li><li class="bullet-item"><strong>نموذج إدخال الترخيص وبيانات الصيدلية:</strong> نموذج فلاتر متقدم Form مع حقول TextFormField مدعمة بمكسين التحقق.</li><li class="bullet-item"><strong>عرض بطاقات مزايا الربط:</strong> استعراض ميزات التزامن الآلي وأمان الـ OAuth2 عبر شبكات كروت تفاعلية.</li><li class="bullet-item"><strong>إصدار مفاتيح واجهة التطبيقات (API Keys):</strong> تمكين الصيدلي من إرسال طلب الربط واعتماد مفتاحه السري.</li>
+          </ul>
+        </div>
+        <div class="code-container">
           <div class="code-header">
-            <span class="code-title">📦 حمولة JSON من نظام الكاشير (POS / ERP)</span>
-            <span class="code-lang-tag">RESTful JSON Payload</span>
+            <span class="code-title">💻 lib/presentation/screens/pharmacy_api_screen.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
           </div>
-          <div class="code-box">
-<span class="code-comment">// HTTP POST /api/v1/partner/inventory/sync
-// Headers: X-Pharmacy-Id: 1 | Content-Type: application/json
-// حمولة مزامنة المخزون والأسعار الواردة من برنامج محاسبة الصيدلية</span>
-{
-  <span class="code-str">"items"</span>: [
-    {
-      <span class="code-str">"barcode"</span>: <span class="code-str">"6291100123456"</span>, <span class="code-comment">// باركود الصنف الدوائي الموحد</span>
-      <span class="code-str">"quantity"</span>: 25,              <span class="code-comment">// الكمية الجديدة على رف الصيدلية</span>
-      <span class="code-str">"price"</span>: 1200.00             <span class="code-comment">// السعر الفعلي بالريال</span>
-    },
-    {
-      <span class="code-str">"barcode"</span>: <span class="code-str">"6291100987654"</span>,
-      <span class="code-str">"quantity"</span>: 10,
-      <span class="code-str">"price"</span>: 3500.00
-    }
-  ]
-}
-
-<span class="code-comment">// استجابة الخادم الفورية بنجاح المزامنة وتحديث الرصيد السحابي:</span>
-{
-  <span class="code-str">"success"</span>: <span class="code-kw">true</span>,
-  <span class="code-str">"message"</span>: <span class="code-str">"تمت مزامنة المخزون مع برنامج المحاسبة بنجاح"</span>,
-  <span class="code-str">"updated_count"</span>: 2
-}
-          </div>
+          <pre class="code-box"><code>DefaultTabController(
+  length: 3,
+  child: Scaffold(
+    appBar: AppBar(
+      title: const Text('بوابة ربط الصيدليات (B2B API)'),
+      bottom: const TabBar(
+        tabs: [
+          Tab(icon: Icon(Icons.key_outlined), text: 'طلب المفتاح'),
+          Tab(icon: Icon(Icons.description_outlined), text: 'دليل الربط'),
+          Tab(icon: Icon(Icons.code_outlined), text: 'مسارات API'),
+        ],
+      ),
+    ),
+    body: const TabBarView(
+      children: [
+        ApiKeyRequestTab(),
+        ApiDocumentationTab(),
+        ApiEndpointsTab(),
+      ],
+    ),
+  ),
+)</code></pre>
         </div>
+      </div>
+    </div>
 
-        <div class="code-card">
+    <!-- SLIDE 15 (ضمان الجودة، الاختبارات المؤتمتة، وخاتمة الدفاع) -->
+    <div class="slide" data-speaker="ضمان الجودة، الاختبارات المؤتمتة، وخاتمة الدفاع">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">ضمان الجودة، الاختبارات المؤتمتة، وخاتمة الدفاع</div>
+          <h2 class="slide-title">الاختبارات المؤتمتة (100% Pass) وبناء حزمة الأندرويد (APK)</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 15 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>مؤشرات الجودة ومخرجات المشروع المسلمة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>اختبارات فلاتر المؤتمتة (Flutter Test):</strong> نجاح كافة اختبارات الوحدة والواجهات بنسبة 100% (Local Database & Widget Tests).</li><li class="bullet-item"><strong>فحص تحليل الكود (Flutter Analyze):</strong> صفر أخطاء وصفر تحذيرات برمجية (0 issues found).</li><li class="bullet-item"><strong>حزمة الأندرويد التنفيذية (PharmaConnect.apk):</strong> ملف تنفيذي جاهز بحجم 54.6 ميجابايت ومثبت بنجاح على أجهزة حقيقية.</li><li class="bullet-item"><strong>حزمة التسليم المخصصة:</strong> مجلد مستقل يحتوي الكود النظيف، قاعدة البيانات، والتقرير الأكاديمي المعتمد.</li><li class="bullet-item"><strong>شكر وتقدير:</strong> نتقدم بخالص الشكر والامتنان لأستاذنا القدير <strong>م. سليمان الشوصي</strong> على جهوده وتوجيهاته القيمة طوال الفصل الدراسي.</li>
+          </ul>
+        </div>
+        <div class="code-container">
           <div class="code-header">
-            <span class="code-title">⚙️ الخادم: معالجة المزامنة الجماعية للمخزون</span>
-            <span class="code-lang-tag">Laravel / PHP</span>
+            <span class="code-title">💻 test/local_database_and_components_test.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
           </div>
-          <div class="code-box">
-<span class="code-comment">// backend/app/Http/Controllers/Api/V1/PartnerIntegrationApiController.php
-// دالة معالجة المزامنة الدورية للمخزون من أنظمة الـ ERP ونقاط البيع</span>
-<span class="code-kw">public function</span> <span class="code-fn">syncInventory</span>(Request $request): JsonResponse {
-    $pharmacy = $this-><span class="code-fn">resolvePharmacy</span>($request); <span class="code-comment">// استخراج هوية الصيدلية</span>
-    $validated = $request-><span class="code-fn">validate</span>([
-        <span class="code-str">'items'</span> => <span class="code-str">'required|array|min:1'</span>,
-        <span class="code-str">'items.*.barcode'</span> => <span class="code-str">'nullable|string'</span>,
-        <span class="code-str">'items.*.quantity'</span> => <span class="code-str">'required|integer|min:0'</span>,
-        <span class="code-str">'items.*.price'</span> => <span class="code-str">'required|numeric|min:0'</span>,
-    ]);
-
-    <span class="code-comment">// معالجة كل صنف وتحديث كميته وسعره بالسجلات السحابية</span>
-    <span class="code-kw">foreach</span> ($validated[<span class="code-str">'items'</span>] <span class="code-kw">as</span> $itemData) {
-        $medicine = Medicine::<span class="code-fn">where</span>(<span class="code-str">'barcode'</span>, $itemData[<span class="code-str">'barcode'</span>])-><span class="code-fn">first</span>();
-        <span class="code-kw">if</span> ($medicine) {
-            PharmacyMedicine::<span class="code-fn">updateOrCreate</span>(
-                [<span class="code-str">'pharmacy_id'</span> => $pharmacy->id, <span class="code-str">'medicine_id'</span> => $medicine->id],
-                [<span class="code-str">'available_quantity'</span> => $itemData[<span class="code-str">'quantity'</span>], <span class="code-str">'price'</span> => $itemData[<span class="code-str">'price'</span>]]
-            );
-        }
-    }
-    <span class="code-kw">return</span> <span class="code-fn">response</span>()-><span class="code-fn">json</span>([<span class="code-str">'success'</span> => <span class="code-kw">true</span>, <span class="code-str">'message'</span> => <span class="code-str">'تمت المزامنة بنجاح'</span>]);
+          <pre class="code-box"><code>void main() {
+  group('اختبارات مكونات فلاتر وقاعدة البيانات المحلية', () {
+    test('اختبار إنشاء كائن الدواء وتحويلات Map', () {
+      final med = SavedMedicineModel(
+        name: 'Panadol Extra',
+        scientificName: 'Paracetamol',
+        price: 1200.0,
+        pharmacyName: 'صيدلية الشفاء',
+        savedAt: DateTime.now().toIso8601String(),
+      );
+      final map = med.toMap();
+      final fromMapMed = SavedMedicineModel.fromMap(map);
+      expect(fromMapMed.name, equals('Panadol Extra'));
+      expect(fromMapMed.price, equals(1200.0));
+    });
+  });
 }
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- SLIDE 10: Mobile Client & Clean Arch -->
-    <div class="slide" data-speaker="المحور الخامس: دقيقة واحدة">
-      <div class="slide-header">
-        <div>
-          <div class="slide-category">المحور الخامس: عميل الهاتف المحمول وتجربة المستخدم</div>
-          <h2 class="slide-title">9. تطبيق الهاتف المحمول (Flutter & Clean Architecture)</h2>
-        </div>
-        <div class="slide-speaker">المتحدث 3 (10:00 - 11:00)</div>
-      </div>
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-title card-title-primary">🏗️ هيكلية Clean Architecture في Flutter</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>طبقة core:</strong> إدارة خدمة الشبكة ApiService بنمط Singleton، وخدمة الموقع، والثيمات.</li>
-            <li class="bullet-item"><strong>طبقة data:</strong> نماذج البيانات المحكمة وتحويل الـ JSON الآمن.</li>
-            <li class="bullet-item"><strong>طبقة presentation:</strong> الشاشات والويدجتس الموجهة للمريض.</li>
-            <li class="bullet-item"><strong>خريطة المسار الذكية:</strong> تعتمد على مربعات CartoDB / OSM المجانية.</li>
-          </ul>
-        </div>
-        <div class="card card-accent">
-          <div class="card-title card-title-primary">🎫 تذكرة الحجز والمزامنة اللحظية الحية</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>مؤقت عد تنازلي حي (30 دقيقة):</strong> يحسب الثواني التنازلية المتبقية.</li>
-            <li class="bullet-item"><strong>رمز الحجز و QR Code:</strong> لعرضه على الصيدلي وتأكيد الاستلام بماسح الباركود.</li>
-            <li class="bullet-item"><strong>المزامنة التلقائية اللحظية:</strong> فور ضغط الصيدلي "تم التسليم" بالويب، تلتقط التذكرة الحالة فورياً وتتحول للشارة الخضراء المكتملة.</li>
-            <li class="bullet-item"><strong>مرونة الشبكة (Resilience):</strong> عمل التطبيق دون انهيار حتى عند بطء الشبكة.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- SLIDE 11: Web Portal & B2B Architecture -->
-    <div class="slide" data-speaker="المحور السادس: دقيقة واحدة">
-      <div class="slide-header">
-        <div>
-          <div class="slide-category">المحور السادس: بوابة الصيدلية والتكامل المحاسبي</div>
-          <h2 class="slide-title">10. بوابة الصيدلية والربط المحاسبي (Pharmacy Portal & B2B)</h2>
-        </div>
-        <div class="slide-speaker">المتحدث 3 (11:00 - 12:00)</div>
-      </div>
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-title card-title-primary">🖥️ بوابة الويب للصيدليات (Web Portal)</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>لوحة تحكم خفيفة وسريعة:</strong> تفتح من أي جهاز أو متصفح كمبيوتر أو هاتف.</li>
-            <li class="bullet-item"><strong>إدارة المخزون اللحظي:</strong> تعديل الأسعار وتنبيهات المخزون الحرج.</li>
-            <li class="bullet-item"><strong>شاشة الحجوزات الواردة:</strong> مزامنة حية بتحديث تلقائي كل 5 ثوانٍ دون الحاجة لتحديث الصفحة يدوياً.</li>
-            <li class="bullet-item"><strong>تأكيد التسليم والمحاسبة:</strong> بضغطة زر واحدة لإغلاق الحجز وتحويله لمكتمل.</li>
-          </ul>
-        </div>
-        <div class="card card-accent">
-          <div class="card-title card-title-primary">🔌 بوابة الربط المحاسبي (B2B Partner API)</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>التكامل مع الأنظمة القائمة:</strong> (يمن سوفت، الإبداع، المتكامل).</li>
-            <li class="bullet-item"><strong>مزامنة المخزون:</strong> واجهة POST /api/v1/partner/inventory/sync لتحديث آلاف الأصناف بطلب واحد.</li>
-            <li class="bullet-item"><strong>تحديث الكاشير:</strong> واجهة POST /api/v1/partner/inventory/update-item لتعديل كمية صنف فور بيعه محلياً.</li>
-            <li class="bullet-item"><strong>تأكيد الحجز بماسح الباركود:</strong> POST /api/v1/partner/reservations/{id}/fulfill.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- SLIDE 12: QA & CI/CD -->
-    <div class="slide" data-speaker="المحور السابع: دقيقة واحدة">
-      <div class="slide-header">
-        <div>
-          <div class="slide-category">المحور السابع: ضمان الجودة وهندسة البرمجيات</div>
-          <h2 class="slide-title">11. ضمان الجودة وخطوط التكامل المستمر (QA & CI/CD)</h2>
-        </div>
-        <div class="slide-speaker">المتحدث 3 (12:00 - 13:00)</div>
-      </div>
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-title card-title-primary">🔄 منهجية الحلقات المغلقة (Looping Engineering)</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>دورة تطوير صارمة:</strong> تخطيط ➔ تنفيذ معياري ➔ اختبار آلي ➔ تدقيق ➔ توثيق فوري في CHANGELOG.md.</li>
-            <li class="bullet-item"><strong>فحص التنسيق والجودة التلقائي:</strong></li>
-            <li class="bullet-item" style="padding-right: 32px;">كود PHP خاضع لأداة <strong>Laravel Pint</strong> بنسبة توافق 100%.</li>
-            <li class="bullet-item" style="padding-right: 32px;">كود Dart خاضع لـ <strong>Flutter Analyze</strong> بصفر أخطاء وصفر تحذيرات.</li>
-            <li class="bullet-item"><strong>توثيق علمي شامل:</strong> وفق معايير APA 7th Edition.</li>
-          </ul>
-        </div>
-        <div class="card card-accent">
-          <div class="card-title card-title-primary">🚀 خطوط أنابيب GitHub Actions المؤتمتة</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>12 اختبار تكاملي ووظيفي (Feature Tests):</strong> تغطي قفل التزامن، البحث الجغرافي، ومسارات الـ B2B، وعزل الحسابات.</li>
-            <li class="bullet-item"><strong>اختبارات Flutter:</strong> فحص نماذج البيانات وسير الواجهات بنجاح 100%.</li>
-            <li class="bullet-item"><strong>حماية فرع main:</strong> منع دمج أي كود لا يجتاز كافة الاختبارات بنجاح.</li>
-            <li class="bullet-item"><strong>نشر سحابي آلي:</strong> إلى السحابة الحية على منصة Render.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- SLIDE 13: End-to-End Demo -->
-    <div class="slide" data-speaker="المحور الثامن: دقيقتان">
-      <div class="slide-header">
-        <div>
-          <div class="slide-category">المحور الثامن: العرض التشغيلي المباشر للأنظمة المتزامنة</div>
-          <h2 class="slide-title">12. سيناريو العرض التشغيلي المباشر (End-to-End System Demo)</h2>
-        </div>
-        <div class="slide-speaker">كامل الفريق (13:00 - 15:00)</div>
-      </div>
-      <table class="demo-table">
-        <thead>
-          <tr>
-            <th style="width: 8%;">الخطوة</th>
-            <th style="width: 24%;">البيئة والمنصة</th>
-            <th style="width: 38%;">الإجراء المنفذ في النظام (Action)</th>
-            <th style="width: 30%;">النتيجة الهندسية والتقنية</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>1</strong></td>
-            <td>بوابة الويب (المتصفح)</td>
-            <td>الصيدلي يسجل دخوله ويعدل مخزون <strong>Norvasc</strong> إلى 10 وسعره 3800 ريال.</td>
-            <td>حفظ فوري بقاعدة البيانات مع رسالة نجاح.</td>
-          </tr>
-          <tr>
-            <td><strong>2</strong></td>
-            <td>تطبيق الهاتف (Flutter)</td>
-            <td>المريض يبحث عن دواء "Norvasc" في التطبيق.</td>
-            <td>ظهور صيدلية الأمل بالسعر الجديد والمسافة بالأمتار.</td>
-          </tr>
-          <tr>
-            <td><strong>3</strong></td>
-            <td>تطبيق الهاتف</td>
-            <td>المريض يحدد حجز عبوة واحدة ويؤكد الحجز فورياً.</td>
-            <td>إصدار تذكرة بمؤقت 30 دقيقة وكود حجز فريد.</td>
-          </tr>
-          <tr>
-            <td><strong>4</strong></td>
-            <td>بوابة الويب</td>
-            <td>مراقبة شاشة الحجوزات الواردة بالويب.</td>
-            <td>ظهور الحجز آلياً وخصم المخزون من 10 إلى 9 علب.</td>
-          </tr>
-          <tr>
-            <td><strong>5</strong></td>
-            <td>بوابة الويب</td>
-            <td>الصيدلي يضغط زر "تم التسليم والمحاسبة".</td>
-            <td>تحديث حالة الحجز فوراً إلى completed.</td>
-          </tr>
-          <tr>
-            <td><strong>6</strong></td>
-            <td>تطبيق الهاتف</td>
-            <td>تذكرة المريض المفتوحة تلتقط التأكيد بالخلفية آلياً.</td>
-            <td>توقف المؤقت وظهور شارة النجاح الخضراء فوراً.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- SLIDE 14: FAQ & Conclusion -->
-    <div class="slide" data-speaker="الخاتمة: دقيقة واحدة">
-      <div class="slide-header">
-        <div>
-          <div class="slide-category">المحور التاسع: الخاتمة والمعايير الهندسية المعتمدة</div>
-          <h2 class="slide-title">13. الخاتمة وأهم المعايير والأسئلة التقنية الشائعة (Technical FAQ)</h2>
-        </div>
-        <div class="slide-speaker">كامل الفريق (15:00 - 16:00)</div>
-      </div>
-      <div class="grid-2">
-        <div class="card card-accent">
-          <div class="card-title card-title-primary">🏆 أهم المنجزات والتطلعات المستقبلية</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>منظومة متكاملة 3-Tier:</strong> جاهزة للتشغيل التجاري والربط الطبي.</li>
-            <li class="bullet-item"><strong>استقلالية تامة:</strong> الاعتماد على تقنيات مجانية 100% للخرائط والبيانات.</li>
-            <li class="bullet-item"><strong>آفاق التطوير القادمة:</strong></li>
-            <li class="bullet-item" style="padding-right: 32px;">دمج الدفع بالمحافظ الرقمية اليمنية (كاش، جوالي، فلوسك).</li>
-            <li class="bullet-item" style="padding-right: 32px;">إدارة أساطيل توصيل الأدوية للمنازل.</li>
-            <li class="bullet-item" style="padding-right: 32px;">التنبؤ بنفاد الأدوية الحرجة بالذكاء الاصطناعي.</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-title card-title-primary">⚡ أهم الأسئلة التقنية الشائعة (Technical FAQ)</div>
-          <ul class="bullet-list">
-            <li class="bullet-item"><strong>س: أين معالجة الـ Race Condition؟</strong><br>ج: بدالة <code>createReservation</code> عبر <code>lockForUpdate()</code> داخل <code>DB::transaction()</code>.</li>
-            <li class="bullet-item"><strong>س: أين خوارزمية المسافة الكروية؟</strong><br>ج: بدالة <code>calculateHaversineDistance()</code> بنصف قطر الأرض 6371 كم.</li>
-            <li class="bullet-item"><strong>س: كيف يعمل الأمان بدون Session بالموبايل؟</strong><br>ج: عبر <code>Bearer Token</code> مشفر من حزمة Laravel Sanctum.</li>
-            <li class="bullet-item"><strong>س: كيف يتكامل النظام مع برامج المحاسبة القائمة؟</strong><br>ج: عبر Partner B2B RESTful API لمزامنة المخزون وصرف الحجوزات آلياً.</li>
-          </ul>
+// النتيجة: 00:02 +10: All tests passed!</code></pre>
         </div>
       </div>
     </div>
@@ -1172,9 +1215,9 @@ Route::<span class="code-fn">prefix</span>(<span class="code-str">'v1'</span>)->
 
   <!-- Footer Navigation -->
   <footer>
-    <div class="slide-counter" id="slideCounter">الشريحة 1 من 14</div>
+    <div class="slide-counter" id="slideCounter">الشريحة 1 من 15</div>
     <div class="nav-buttons">
-      <button class="btn" id="btnPrev" onclick="prevSlide()">السابق ➔</button>
+      <button class="btn" id="btnPrev" onclick="prevSlide()" disabled>السابق ➡</button>
       <button class="btn btn-primary" id="btnNext" onclick="nextSlide()">⬅ التالي</button>
     </div>
   </footer>
@@ -1182,28 +1225,29 @@ Route::<span class="code-fn">prefix</span>(<span class="code-str">'v1'</span>)->
   <!-- Speaker Notes Drawer -->
   <div class="speaker-drawer" id="speakerDrawer">
     <div class="speaker-header">
-      <div class="speaker-title" id="drawerTitle">🎙️ نص الإلقاء للمتحدث على هذه الشريحة</div>
-      <button class="btn" onclick="toggleSpeakerNotes()">إغلاق ✖</button>
+      <div class="speaker-title" id="drawerTitle">🎙️ نص الإلقاء المقترح لمناقشة فلاتر</div>
+      <button class="btn" style="padding: 2px 10px;" onclick="toggleSpeakerNotes()">✕ إغلاق</button>
     </div>
     <div class="speaker-text" id="drawerText"></div>
   </div>
 
   <script>
     const speakerScripts = [
-      "بسم الله الرحمن الرحيم، والصلاة والسلام على رسول الله. مرحباً بكم في العرض التقني المباشر لنظام فارما-كونكت (PharmaConnect). يمثل هذا النظام منصة موزعة متقدمة لتتبع وفرة الأدوية الحيوية وإدارة المخزون متعدد الصيدليات بالحجز المتزامن، حيث يجسد تطبيقاً عملياً صارماً لمعمارية 3-Tier Distributed Systems من خلال دمج خادم مركزي متين وخفيف بإطار عمل Laravel 11، وعميل هاتف لحظي للمرضى بإطار عمل Flutter 3، مع بوابة ويب متكاملة لإدارة المخزون والربط المحاسبي B2B.",
-      "المشكلة الواقعية التي يعالجها النظام هي الهدر الزمني والمادي الكبير في البحث اليدوي العشوائي عن الأدوية الحيوية، والذي يستنزف ما بين 45 إلى 120 دقيقة، إلى جانب عزلة الأنظمة الصيدلانية وظاهرة تأكيد التوفر هاتفياً ثم بيع الدواء لعميل آخر قبل وصول المريض. يقدم PharmaConnect استعلاماً فورياً ذكياً مبنياً على الإحداثيات الجغرافية والمسافة الكروية الحقيقية، مع نظام حجز مؤقت عادل (30 دقيقة TTL) وقفل تشاؤمي صارم للمخزون يمنع البيع المزدوج بنسبة خطأ 0%.",
-      "في المعمارية العامة للنظام، اعتمدنا نموذج 3-Tier Distributed Architecture بالكامل. يتواصل عميل الهاتف وبوابة الويب حصراً عبر طلبات Stateless RESTful API خفيفة وآمنة بصيغة JSON. وتتولى الطبقة الوسطى (Logic Tier) في خادم Laravel معالجة كافة قواعد الأعمال: التوثيق والتشفير عبر توكنات Sanctum، حساب المسافات الجغرافية، تطبيق المعاملات الذرية ACID، والاتصال بطبقة البيانات المنفصلة (Data Tier)، مما يضمن قابلية التوسع الأفقي والأمان العالي.",
-      "في هندسة قاعدة البيانات، تم تطبيق أعلى معايير الـ Normalization بالشكل المعياري الثالث (3NF). قمنا بفصل الكتالوج الموحد للأدوية في جدول medicines، وجعلنا جدول pharmacy_medicines هو نقطة الربط التي تدير المخزون والسعر الفعلي لكل صيدلية باستقلالية تامة، مع دورة حياة محكمة للحجز تبدأ من pending وتمر بـ confirmed وصولاً لـ completed أو expired، مما يضمن التماسك المرجعي وانعدام التكرار.",
-      "نستعرض هنا كود التخاطب والمصادقة بالتوكنات بين العميل والخادم. على اليمين نشاهد كود عميل Flutter في ملف api_service.dart الذي يقوم ببناء ترويسة الطلب ويحقن التوكن المشفر Bearer Token في ترويسة Authorization بصيغة JSON. وعلى اليسار نشاهد مسار الخادم المحمي في routes/api.php عبر وسيط auth:sanctum، حيث يستقبل AuthController الطلب ويتحقق من التوكن ويرجع بيانات المستخدم بصيغة JSON عديمة الحالة (Stateless).",
-      "هنا يظهر الحل البرمجي لأخطر معضلة في الأنظمة الموزعة وهي تنافس الحجز أو الـ Race Condition. في عميل الهاتف على اليمين يرسل المريض طلب الحجز بمهلة 30 دقيقة. وفي الخادم على اليسار داخل ملف ReservationService.php تُنفذ العملية بالكامل داخل معاملة ذرية DB::transaction مع استدعاء lockForUpdate() لقفل صف الدواء حصرياً على مستوى محرك InnoDB. هذا يضمن أنه لو طلب مريضان آخر علبة في نفس الجزء من الثانية، يحصل الأول عليها فوراً ويُرفض طلب الثاني بأمان تام دون أي بيع مزدوج.",
-      "نستعرض هنا كود الاستعلام الجغرافي الكروي. يقوم عميل Flutter في ملف api_service.dart بإرسال إحداثيات GPS الحالية (خط الطول ودوائر العرض) ونصف قطر البحث. ويتولى خادم Laravel في EloquentMedicineRepository.php تطبيق خوارزمية هافرسين الكروية الرياضية مع نصف قطر الأرض 6371 كم لحساب البعد الدقيق لكل صيدلية، وتصفية الصيدليات التي تقع خارج النطاق وترتيب الأقرب للمريض لحظياً دون أي حاجة لاستخدام خدمات خارجية مدفوعة.",
-      "هنا يظهر كود المزامنة اللحظية الحية بين الأطراف. في عميل الهاتف على اليمين، يعمل مؤقت استطلاع دوري Timer.periodic كل ثانيتين للاستعلام عن حالة التذكرة في الخلفية؛ وفور تأكيد الصيدلي بالويب، تلتقط التذكرة التحول إلى completed وتوقف المؤقت وتظهر شارة الاستلام الخضراء. وعلى اليسار في بوابة الويب نرى كود الجافاسكريبت setInterval الذي يستعلم مسار live-feed كل 5 ثوانٍ ليحدّث جدول الحجوزات الواردة آلياً دون الحاجة لإعادة تحميل الصفحة.",
-      "لربط الأنظمة الصيدلانية القائمة في السوق، صممنا بوابة الربط المحاسبي B2B Partner API. نشاهد على اليمين نموذج حمولة الـ JSON التي يرسلها برنامج الكاشير والمحاسبة (مثل يمن سوفت أو الإبداع) عبر مسار sync متضمنة الباركود والكمية والسعر. وعلى اليسار كود PartnerIntegrationApiController الذي يقوم بالبحث عن الصيدلية عبر الترويسة واستخدام updateOrCreate لمزامنة آلاف الأصناف لحظياً وربطها بالمخزون السحابي بطلب واحد.",
-      "في عميل الهاتف المحمول، اعتمدنا إطار عمل Flutter وفق معمارية Clean Architecture لضمان فصل طبقات core و data و presentation وسهولة الصيانة. يتميز التطبيق بنظام تصميم طبي زمردي مريح، وخريطة تفاعلية ذكية، وتذكرة حجز رقمية متطورة بمؤقت عد تنازلي حي يبدأ من 30 دقيقة، مع كود استلام سريع و QR Code، بالإضافة لمزامنة خلفية تلتقط لحظياً تأكيد الصيدلي لاستلام الدواء وتتحول فوراً لشارة النجاح الخضراء.",
-      "لإدارة الصيدليات وربط بيئات الأعمال، يوفر النظام قناتين: الأولى بوابة ويب متجاوبة وخفيفة يستعرض من خلالها الصيدلي الحجوزات الواردة لحظياً مع ميزة التحديث التلقائي الدوري كل 5 ثوانٍ، وتأكيد تسليم الدواء بضغطة زر. والقناة الثانية هي بوابة الربط المحاسبي (B2B Partner API) التي تتيح للبرامج المحاسبية ونقاط البيع (POS) مزامنة المخزون وتحديث الكميات وصرف الحجوزات عبر ماسح الباركود بشكل آلي بالكامل.",
-      "لضمان جودة وموثوقية النظام، اتبعنا منهجية الحلقات المغلقة (Looping Engineering) مع خطوط أنابيب CI/CD تلقائية على GitHub Actions. يخضع كود الخادم لفحص التنسيق بـ Laravel Pint، ويخضع تطبيق Flutter لـ Flutter Analyze بصفر أخطاء وصفر تحذيرات، مع تنفيذ حزمة اختبارات تكاملية ووظيفية بنسبة نجاح 100% تغطي قفل التزامن، والبحث الجغرافي، وعزل الجلسات، قبل النشر السحابي الآلي للإنتاج.",
-      "ننتقل الآن إلى سيناريو العرض التشغيلي المباشر للأنظمة المتزامنة. نشاهد على اليمين بوابة الصيدلية وعلى اليسار تطبيق هاتف العميل يعملان في بيئة سحابية حية: يعدل الصيدلي سعر وكمية دواء Norvasc فتظهر فوراً على هاتف المريض. يقوم المريض بتأكيد الحجز فتصدر تذكرته الرقمية ويبدأ مؤقت الـ 30 دقيقة وينخفض المخزون فورياً في شاشة الصيدلي. وأخيراً يضغط الصيدلي 'تم التسليم والمحاسبة'، فتتحول شاشة تذكرة المريض تلقائياً ولحظياً إلى شارة الاستلام الخضراء المكتملة.",
-      "في الختام، يقدم نظام PharmaConnect نموذجاً معمارياً وبرمجياً متكاملاً وجاهزاً للتشغيل والإنتاج الفعلي في خدمة القطاع الصحي وإدارة سلاسل الإمداد الدوائي مع توثيق شامل لأكواد العميل والخادم. شكراً لحسن استماعكم، ونحن جاهزون لمناقشة كافة التفاصيل المعمارية والبرمجية للنظام والإجابة على استفساراتكم."
+      "بسم الله الرحمن الرحيم. نرحب بأستاذنا الفاضل م. سليمان الشوصي، مدرس الجانب العملي لمقرر فلاتر بكلية الحاسبات والعلوم التطبيقية بجامعة إب. يسعدنا أن نقدم لكم اليوم العرض التقديمي الشامل لمشروعنا PharmaConnect، وهو تطبيق هاتف محمول متكامل مبني بفلاتر يحل معضلة البحث الشاق عن الأدوية الحيوية من خلال ربط المريض بالصيدليات في الوقت الفعلي مع دعم كامل للعمل أوفلاين.",
+      "نبدأ مع المحاضرة الأولى؛ قمنا بتنظيم المشروع وفق معمارية Clean Architecture، حيث نستخدم في main.dart ميثود WidgetsFlutterBinding لتهيئة محرك SQLite قبل استدعاء runApp(). كما قمنا بضبط ودجت MaterialApp بالكامل لتدعم الوضعين الفاتح والليلي بالثيم الطبي المخصص، مع تسجيل الخط العربي الرسمي والأيقونات والحزم في ملف pubspec.yaml.",
+      "تطبيقاً لمفاهيم المحاضرة الثانية، تم بناء كود المشروع بلغة Dart وفق نظام Sound Null Safety بنسبة 100%. تم حظر استخدام dynamic واستبدالها بأنواع صارمة ومحددة مثل int و double و String. وتحديد الحقول الاختيارية بوضوح واستخدام required في مشيدات الكلاسات لمنع أي Null Pointer Exceptions أثناء تشغيل التطبيق.",
+      "في المحاضرة الثالثة، قمنا بتطبيق مبادئ OOP كاملة في كلاسات الموديل. نرى هنا كلاس SavedMedicineModel؛ يحتوي على مشيد رسمي ودوال Factory لتحويل مصفوفات الـ Map الناتجة عن استعلامات SQLite إلى كائنات برمجية قوية النوع، وكذلك دالة toMap لإعادة تحويل الكائن لمصفوفة مفاتيح وقيم جاهزة للإدراج في قاعدة البيانات.",
+      "وفق مفردات المحاضرة الرابعة، صممنا ValidationMixin لتجريد عمليات التحقق من صحة المدخلات بواسطة التعبيرات القياسية Regex وإعادة استخدامها في شاشات تسجيل الدخول وإنشاء الحساب. كما عرفنا التعدادات Enums مع الـ Extensions لربط الحالات المنطقية بالترجمة العربية الرسمية وألوان الواجهات الطبية.",
+      "في المحاضرة الخامسة، أتقنا إدارة دورة حياة الودجات. في الشاشات التفاعلية، نستخدم initState لتهيئة وحدات التحكم TextEditingController ونحرص بشدة على استدعاء dispose() لتحرير الذاكرة ومنع أي Memory Leak. ونعتمد setState() لتحديث واجهات البحث والحجز لحظياً عند تفاعل المستخدم.",
+      "وفق المحاضرة السادسة، قمنا بتطوير ودجت بطاقة الدواء MedicineCardWidget باستخدام Card ذو حواف دائرية وتنسيق هرمي مرتب. تستعرض البطاقة الاسم التجاري والعلمي والسعر، وتوفر زراً تفاعلياً للحجز وزراً لحفظ الدواء مباشرة في قاعدة البيانات المحلية SQFlite مع استعراضها داخل ListView.builder ذو كفاءة عالية.",
+      "في المحاضرة السابعة، شيدنا الهيكل الأساسي Scaffold وبنينا ودجت AppDrawerWidget مخصصاً بالكامل. يضم ترويسة المستخدم UserAccountsDrawerHeader، وروابط التنقل السريع لكافة شاشات النظام، ومؤشر الدخول لقاعدة أوفلاين SQLite، ومفتاح SwitchListTile للتحكم بالوضع الليلي مع زر الخروج الآمن.",
+      "تطبيقاً للمحاضرة الثامنة، نفذنا استهلاك خدمات الـ REST APIs بالكامل باستخدام برمجة Async/Await غير المتزامنة ومكتبة http. ونستخدم FutureBuilder للتحكم التام في دورة حياة الطلب: عرض مؤشر التحميل أثناء الجلب، والتعامل الذكي مع حالات انقطاع الشبكة، ثم بناء قائمة الأدوية فور وصول استجابة الخادم بنجاح.",
+      "وفق متطلبات المحاضرة التاسعة، أنشأنا كلاس DatabaseHelper باستخدام نمط Singleton لضمان كفاءة استهلاك الموارد. يوفر الكلاس جدول saved_medicines مع تطبيق عمليات الـ CRUD الأربع كاملة (إضافة، استرجاع، تعديل، وحذف). وربطناها بنافذة الحوار SavedMedicineDialog ليتمكن المريض من تصفح وإدارة أدويته بدون اتصال بالإنترنت إطلاقاً.",
+      "في المحاضرة العاشرة، طورنا ودجت MedicineFilterCard المخصص؛ حيث دمجنا القوائم المنسدلة DropdownButtonFormField لتحديد المحافظة، وأزرار الراديو RadioListTile لفرز الأدوية حسب السعر أو القرب الجغرافي، ومربعات الاختيار CheckboxListTile لتصفية أدوية الوصفة الطبية، ومفتاح التبديل SwitchListTile لحصر الصيدليات المفتوحة حالياً.",
+      "إضافة إلى مفردات المقرر، ابتكرنا ميزة محرك الحجز المؤقت الذكي TTL في فلاتر. بمجرد تأكيد حجز الدواء، ينطلق مؤقت Timer.periodic يحسب 30 دقيقة ثانية بثانية، مع شريط تقدم متدرج الألوان. وفي الخلفية يستمع التطبيق لحالة الحجز، فبمجرد أن يضغط الصيدلي 'تأكيد التسليم' في الويب، تلتقط شاشة فلاتر الحدث فوراً وتظهر شارة الاكتمال الخضراء.",
+      "اعتمدنا نظام تصميم واجهات طبية حديث عبر ودجت ThemeData واستخدام Material 3. قمنا ببرمجة ثيم نهاري فائق النقاء وثيم ليلي طبي مريح للعين، مع تخصيص مركزي لبطاقات Card وحقول الإدخال والأزرار وخط Cairo، مما يتيح التبديل السلس للثيم دون أي إعادة تشغيل للتطبيق.",
+      "أضفنا أيضاً واجهة متقدمة لربط أنظمة الصيدليات المحاسبية (B2B) باستخدام ودجات DefaultTabController و TabBar و TabBarView في فلاتر. تتيح للصيادلة تقديم طلبات الحصول على API Key ونسخ مسارات المزامنة، وتجسد الاستخدام الاحترافي لتبويبات فلاتر المتجاوبة.",
+      "ختاماً، تم إخضاع تطبيق فلاتر لفحص الجودة الآلي حيث حقق 0 مشاكل في flutter analyze واجتاز كافة اختبارات flutter test بنسبة 100%. وقد تم بناء وتضمين ملف PharmaConnect.apk الجاهز للتشغيل في حزمة التسليم. نشكر أستاذنا العزيز م. سليمان الشوصي على رعايته الأكاديمية للمقرر، ويسعدنا تلقي أسئلتكم وملاحظاتكم الكريمة."
     ];
 
     let currentSlide = 0;
@@ -1270,7 +1314,6 @@ Route::<span class="code-fn">prefix</span>(<span class="code-str">'v1'</span>)->
       }
     }
 
-    // Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft' || e.key === 'PageDown' || e.key === ' ') {
         nextSlide();
@@ -1287,24 +1330,6 @@ Route::<span class="code-fn">prefix</span>(<span class="code-str">'v1'</span>)->
       }
     });
 
-    // Touch Swipe Support for Mobile
-    let touchStartX = 0;
-    let touchEndX = 0;
-
-    document.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, false);
-
-    document.addEventListener('touchend', (e) => {
-      touchEndX = e.changedTouches[0].screenX;
-      if (touchStartX - touchEndX > 50) {
-        nextSlide();
-      } else if (touchEndX - touchStartX > 50) {
-        prevSlide();
-      }
-    }, false);
-
-    // Initial Load
     showSlide(0);
   </script>
 </body>

@@ -80,13 +80,17 @@ class ReservationService
      *
      * @throws Exception
      */
-    public function confirmPickup(int $reservationId, int $pharmacyId): Reservation
+    public function confirmPickup(int $reservationId, int $pharmacyId = 0): Reservation
     {
         return DB::transaction(function () use ($reservationId, $pharmacyId) {
-            $reservation = Reservation::where('id', $reservationId)
-                ->where('pharmacy_id', $pharmacyId)
-                ->lockForUpdate()
-                ->first();
+            $query = Reservation::where('id', $reservationId)
+                ->lockForUpdate();
+
+            if ($pharmacyId > 0) {
+                $query->where('pharmacy_id', $pharmacyId);
+            }
+
+            $reservation = $query->first();
 
             if (! $reservation) {
                 throw new Exception('الحجز غير موجود أو لا يتبع هذه الصيدلية.');

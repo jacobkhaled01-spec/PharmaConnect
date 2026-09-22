@@ -1,0 +1,370 @@
+\documentclass[12pt,a4paper]{report}
+
+% --- الحزم الأساسية لدعم اللغة والتنسيق والخطوط والجداول ---
+\usepackage[utf8]{inputenc}
+\usepackage[arabic,english]{babel}
+\usepackage[margin=2cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{hyperref}
+
+% --- مسار مجلد الصور ---
+\graphicspath{{screenshots/}}
+
+\onehalfspacing
+\definecolor{pharmaGreenDark}{HTML}{065F46}
+\definecolor{pharmaGreen}{HTML}{0D9488}
+\definecolor{pharmaMint}{HTML}{D1FAE5}
+\definecolor{pharmaGray}{HTML}{F8FAFC}
+\definecolor{pharmaDark}{HTML}{0F172A}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=pharmaGreenDark,
+    citecolor=pharmaGreen,
+    urlcolor=pharmaGreen,
+    pdftitle={التقرير الهندسي المصور الشامل لواجهات وحالات استخدام نظام PharmaConnect},
+    pdfauthor={طلاب المستوى الرابع IT - مشروع خادم وعميل}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\textcolor{pharmaGreenDark}{\textbf{مشروع فارما-كونكت (PharmaConnect)}}}
+\fancyhead[L]{\textcolor{gray}{\small التوثيق المصور الكامل للواجهات}}
+\fancyfoot[C]{\textbf{\thepage}}
+\renewcommand{\headrulewidth}{0.8pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\tcbset{
+    sharp corners,
+    boxrule=1pt,
+    colback=pharmaGray,
+    colframe=pharmaGreen,
+    arc=3mm
+}
+
+\begin{document}
+\selectlanguage{arabic}
+
+% =========================================================================
+% الغلاف
+% =========================================================================
+% صفحة الغلاف الأكاديمية
+% =========================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+    {\large \textbf{الجمهورية اليمنية}}\\[0.2cm]
+    {\large \textbf{وزارة التعليم العالي والبحث العلمي}}\\[0.2cm]
+    {\Large \textbf{جامعة إب}}\\[0.2cm]
+    {\large \textbf{كلية الحاسبات والعلوم التطبيقية}}\\[0.2cm]
+    {\large \textbf{قسم علوم الحاسوب وتقنية المعلومات}}\\[1.0cm]
+
+    \rule{\textwidth}{1.5pt}\\[0.4cm]
+    {\LARGE \textcolor{pharmaGreenDark}{\textbf{مشروع فارما-كونكت (PharmaConnect)}}}\\[0.3cm]
+    {\large \textbf{نظام تتبع وفرة الأدوية وإدارة المخزون متعدد الصيدليات}}\\[0.4cm]
+    \rule{\textwidth}{1.5pt}\\[0.8cm]
+
+    {\Huge \textcolor{pharmaGreenDark}{\textbf{تقرير}}}\\[0.6cm]
+    {\large \textcolor{pharmaGreenDark}{\textbf{مشروع مقرر: فلاتر (الجانب العملي)}}}\\[1.5cm]
+
+    \begin{minipage}{0.48\textwidth}
+        \begin{flushright} \large
+            \textbf{إعداد الفريق الطلابي:}\\[0.3cm]
+            \textbf{يعقوب المهاجري}\\[0.2cm]
+            \textbf{سليمان العربي}\\[0.2cm]
+            \textbf{مالك جبران}
+        \end{flushright}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \begin{flushleft} \large
+            \textbf{إشراف أستاذ المقرر:}\\[0.3cm]
+            \textbf{م. سليمان الشوصي}
+        \end{flushleft}
+    \end{minipage}
+
+    \vfill
+    {\small \textcolor{gray}{العام الجامعي: 2025 / 2026 م}}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =========================================================================
+% الفصل الأول: المقدمة والمعمارية
+% =========================================================================
+\chapter{المقدمة والمعمارية العامة للواجهات}
+
+\section{الرؤية الهندسية للنظام}
+يُعد نظام \textbf{فارما-كونكت (PharmaConnect)} حلاً برمجياً متقدماً بنمط خادم وعميل (\textit{Client-Server Architecture})، أُنشئ بهدف حل معضلة البحث الشاق عن الأدوية الحيوية والشحيحة في الصيدليات. يربط النظام في الوقت الفعلي بين المريض والجهة المزودة للدواء (الصيدليات) عبر بنية موزعة ثلاثية الطبقات (\textit{3-Tier Distributed Architecture}).
+
+\begin{tcolorbox}[title=\textbf{المنهجية المتبعة في التوثيق المصور}]
+تم إدراج لقطات الشاشات الحقيقية (Real UI Screenshots) الملتقطة مباشرة من التطبيق قيد التشغيل وبوابة الويب الحية، لربط كل عنصر مرئي بالقاعدة البرمجية، ومسار الـ API، وحالة الاستخدام المرتبطة به.
+\end{tcolorbox}
+
+% =========================================================================
+% الفصل الثاني: واجهات عميل فلاتر المصورة
+% =========================================================================
+\chapter{التوثيق المصور الكامل لواجهات عميل فلاتر (Flutter Client)}
+
+\section{الواجهة 1: واجهة تسجيل الدخول الرسمية (Login Screen)}
+تتيح للمريض تسجيل الدخول عبر البريد الإلكتروني وكلمة المرور المشفرة وإصدار توكن الوصول الرقمي (Sanctum Bearer Token). توفر زراً لتجربة الحساب السريع وخيار المتابعة كزائر دون تسجيل، ومفتاح تبديل الوضع الليلي.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_01_login.png}
+    \caption{واجهة تسجيل الدخول في تطبيق Flutter توضح حقول البريد وكلمة المرور وتجربة الحساب والوضع الليلي}
+\end{figure}
+
+\newpage
+\section{الواجهة 2: واجهة تسجيل مريض جديد (Register Screen)}
+تمكّن المرضى الجدد من الانضمام للمنظومة عبر تسجيل الاسم الكامل، ورقم الهاتف المحمول، والبريد الإلكتروني، وكلمة المرور، مع التحقق المباشر من صحة المدخلات قبل إرسال طلب \texttt{POST /api/v1/auth/register}.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_02_register.png}
+    \caption{نموذج تسجيل مريض جديد متضمناً التحقق من الاسم والهاتف والبريد وكلمة المرور}
+\end{figure}
+
+\newpage
+\section{الواجهة 3: الشاشة الرئيسية واستكشاف الأدوية الأكثر طلباً}
+الشاشة الرئيسية عند فتح التطبيق، وتتضمن ترويسة مرحباً بالمريض، وشريط البحث الفوري "ابحث عن دوائك الآن"، وتصنيفات الأدوية العلاجية، وبطاقات الأدوية الأكثر بحثاً بالصيدليات (مثل Panadol Extra, Augmentin, Brufen, Norvasc).
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_03_home_popular.png}
+    \caption{الشاشة الرئيسية لتطبيق Flutter توضح شريط البحث، التصنيفات، وقائمة الأدوية الأكثر طلباً بالصيدليات}
+\end{figure}
+
+\newpage
+\section{الواجهة 4: نتائج البحث الفوري وعرض كروت الأدوية (Search Results)}
+تظهر نتائج البحث فور كتابة اسم الدواء (مثل Panadol Extra)، وتستعرض اسم الصيدلية المتوفرة (صيدلية الأمل الحديثة)، والمسافة الجغرافية الدقيقة (0 متر أو بالكيلومتر)، والكمية المتوفرة (19 علبة)، والسعر المعتمد (1100 ر.ي).
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_04_search_results.png}
+    \caption{كارت الدواء التفاعلي يوضح السعر بالريال، الكمية المتاحة، اسم الصيدلية، ومسافتها الجغرافية بالأقمار الصناعية}
+\end{figure}
+
+\newpage
+\section{الواجهة 5: الشاشة الرئيسية في الوضع الليلي عالي التباين (Dark Mode UI)}
+تطبيق كامل للوضع الليلي عالي التباين المتوافق مع شاشات AMOLED لتوفير الطاقة وحماية العين، مع إبراز درجات الأخضر الزمردي والنيون الطبي على خلفية داكنة (Deep Slate \#0F172A).
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_05_dark_mode.png}
+    \caption{استعراض نتائج البحث والبطاقات في الوضع الليلي عالي التباين (Dark Mode) وفق معايير الوصولية}
+\end{figure}
+
+\newpage
+\section{الواجهة 6: لوحة التصفية والفرز الذكية (تطبيق عملي للمحاضرة 10)}
+تطبيق شامل لمفردات المحاضرة 10 يجمع بين: القائمة المنسدلة (\texttt{DropdownButton})، ومربعات الاختيار (\texttt{CheckboxListTile})، ومفتاح التبديل (\texttt{SwitchListTile})، وأزرار الاختيار الأحادي (\texttt{RadioListTile}) للفرز حسب الأقرب جغرافياً أو الأقل سعراً.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_06_filter_card.png}
+    \caption{بطاقة التصفية المتقدمة متضمنة القوائم المنسدلة، والـ Checkboxes، ومفتاح الـ Switch، وأزرار الـ Radio}
+\end{figure}
+
+\newpage
+\section{الواجهة 7: تفاصيل الدواء واختيار الصيدلية مع الخريطة الملاحية الحية}
+تعرض التركيب العلمي (Paracetamol + Caffeine)، والشكل الصيدلاني (500mg أقراص)، والشركة المصنعة (GSK)، والتصنيف الطبي، مع الصيدلية المحددة وخريطة ملاحية تفاعلية ترسم مسار السيارة (60 دقيقة) ومسار المشي (180 دقيقة) والمسافة الإجمالية بدقة.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_07_medicine_details.png}
+    \caption{شاشة تفاصيل الدواء الدقيقة مع بطاقة الصيدلية والخريطة الملاحية وتقديرات الوقت بالسيارة وسيراً على الأقدام}
+\end{figure}
+
+\newpage
+\section{الواجهة 8: شاشة تأكيد وحجز الدواء المباشر وتحديد الكمية وبيانات المستلم}
+تتيح للمريض زيادة وإنقاص عدد العبوات المطلوبة، واحتساب الإجمالي اللحظي (1100 ريال)، وعرض اسم المستلم المعتمد ورقم هاتفه، وزر "فتح الملاحة والتوجيه الحي Google Maps"، وزر "حجز مؤكد الآن (1100 ريال)".
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_08_reservation_confirm.png}
+    \caption{واجهة تأكيد الحجز وإدخال بيانات المستلم وتحديد الكميات مع خيار التوجيه الملاحي المباشر}
+\end{figure}
+
+\newpage
+\section{الواجهة 9: تذكرة الحجز الطبية الرقمية المؤكدة (Boarding Pass) ومؤقت الـ TTL}
+تصدر تذكرة صعود طبية مؤكدة تحتوي على رمز الـ QR الطبي، وكود الحجز الموحد الثابت (مثال: \texttt{RES-M2ASPO}) مع زر النسخ، ومؤقت المهلة التنازلي الحي (المتبقي: 29:58 دقيقة)، وبطاقة صيدلية الأمل مع زر الاتصال المباشر.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_09_boarding_pass.png}
+    \caption{تذكرة الحجز الطبية الذكية المؤكدة تظهر كود الحجز الثابت، رمز QR، عداد الـ TTL، ورقم الاتصال بالصيدلية}
+\end{figure}
+
+\newpage
+\section{الواجهة 10: شاشة حجوزاتي وطلباتي ومتابعة الحالات السابقة والنشطة}
+أرشيف متكامل لكافة طلبات المريض مع شارات ملونة توضح الحالات (تم الاستلام بنجاح، نشط، منتهي، ملغي)، وأكواد الحجوزات، وأزرار "عرض التذكرة والباركود".
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_10_my_reservations.png}
+    \caption{شاشة حجوزاتي وطلباتي تظهر تاريخ الطلبات، المبالغ، وشارات حالة كل حجز بدقة}
+\end{figure}
+
+\newpage
+\section{الواجهة 11: نافذة إضافة دواء للخزانة الشخصية بدون إنترنت (المحاضرة 9)}
+حوار مخصص لإضافة أدوية المريض المفضلة محلياً في قاعدة بيانات SQLite بالهاتف: اسم الدواء، الجرعة ومواعيد التناول (حبة بعد الأكل، مرتين يومياً)، التصنيف، والملاحظات.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_11_sqlite_add_dialog.png}
+    \caption{نافذة إضافة دواء جديد لخزانة الهاتف المحلية المنفذة عبر كلاس DatabaseHelper وحزمة sqflite}
+\end{figure}
+
+\newpage
+\section{الواجهة 12: شاشة خزانة أدويتي ومفضلتي وإدارة الـ CRUD في SQLite}
+تطبيق كامل لاستعلامات الـ CRUD في قاعدة البيانات المحلية: إنشاء، قراءة، تعديل، وحذف الأدوية دون اتصال (علامة أوفلاين)، مع دعم البحث الفوري في جدول الأدوية المحفوظة.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_12_sqlite_saved_medicines.png}
+    \caption{بطاقة الدواء المحفوظ محلياً في ذاكرة الهاتف وتظهر شارة أوفلاين وأزرار التعديل والحذف}
+\end{figure}
+
+\newpage
+\section{الواجهة 13: القائمة الجانبية للتطبيق والتنقل السريع (تطبيق المحاضرة 7)}
+تطبيق معايير الـ Drawer: ترويسة المستخدم المعتمد خالد علي، شارة عميل موثق، عدد الحجوزات النشطة (1)، عدد صيدليات المنظومة (45)، وروابط التنقل السريع، ومفتاح الوضع الليلي، وتسجيل الخروج.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_13_app_drawer.png}
+    \caption{القائمة الجانبية الأنيقة للتطبيق المتوافقة مع أندرويد وتتضمن ترويسة الحساب والتنقل}
+\end{figure}
+
+\newpage
+\section{الواجهة 14: شاشة الملف الشخصي وإعدادات الحساب والمهلة الزمنية}
+بطاقة الملف الشخصي للمريض، والبريد ورقم الهاتف المعتمد، وزر تعديل البيانات، وإعدادات المظهر، والنطاق الجغرافي (صنعاء)، وصلاحية الحجز الافتراضية (30 دقيقة)، وإشعارات توفر الدواء.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_14_profile_settings.png}
+    \caption{شاشة الملف الشخصي وتعديل البيانات وإعدادات النطاق الجغرافي وصلاحية مهلة الحجز}
+\end{figure}
+
+\newpage
+\section{الواجهة 15: بوابة ربط الصيدليات ونموذج طلب مفتاح واجهة برمجة التطبيقات (B2B API Key Onboarding)}
+واجهة متقدمة في تطبيق فلاتر تتيح لملاك ومديري الصيدليات ومطوري أنظمة نقاط البيع (POS) التقديم لربط أنظمتهم آلياً مع شبكة PharmaConnect. تتضمن تبويبات مخصصة (طلب ربط، التوثيق البرمجي، نقاط الاتصال Endpoints)، وبطاقة توضح مزايا المزامنة الفورية، وأمان بروتوكول OAuth2، وإدارة المخزون، ونموذج إدخال متكامل لبيانات الصيدلية ورقم الترخيص وهاتف المسؤول.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{screen_15_pharmacy_b2b_api.png}
+    \caption{واجهة ربط الصيدلية بنظام PharmaConnect ونموذج طلب مفتاح الربط البرمجي B2B REST API}
+\end{figure}
+
+% =========================================================================
+% الفصل الثالث: واجهات بوابة الويب المصورة
+% =========================================================================
+\chapter{التوثيق المصور لواجهات بوابة الويب (Laravel Blade Portal)}
+
+\section{الواجهة 16: بوابة تسجيل الدخول الرسمية للصيدليات والإدارة المعتمدة (\texttt{/login})}
+واجهة الويب الرسمية للمصادقة وتأمين جلسات العمل بالصيدليات مع حماية متكاملة من هجمات CSRF وبطاقة الحسابات التجريبية المهيأة مسبقاً وتوجيه تلقائي لكل مستخدم بناءً على دوره.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{web_01_login.png}
+    \caption{واجهة تسجيل الدخول الآمنة لبوابة ويب الصيدليات والإدارة المركزية بالخادم توضح حقول الدخول والحسابات المعتمدة}
+\end{figure}
+
+\newpage
+\section{الواجهة 17: لوحة التحكم والإدارة المركزية لنظام PharmaConnect وواجهة الربط B2B REST API}
+لوحة المراقبة الشاملة لشبكة الصيدليات وتطبيق المريض على مستوى الخادم المركزي؛ تستعرض المؤشرات اللحظية للصيدليات والمرضى والحجوزات، وقسم واجهات الربط البرمجي B2B REST API لمزامنة المخزون وتحديث الكاشير وسحب الحجوزات.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{web_02_admin_dashboard.png}
+    \caption{لوحة التحكم المركزية للمشرف العام تستعرض المؤشرات الإحصائية العامة وواجهات الربط البرمجي B2B REST API}
+\end{figure}
+
+\newpage
+\section{الواجهة 18: لوحة إدارة المخزون وتحديث الأسعار وقائمة الأدوية (\texttt{/pharmacy/inventory})}
+الشاشة التشغيلية اليومية للصيدلي لإدارة المخزون؛ تستعرض مؤشرات الوفرة والأصناف، وجدول تعديل الكميات المتاحة وتحديث أسعار البيع بالريال وحفظ التعديلات اللحظية.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{web_03_inventory_management.png}
+    \caption{شاشة إدارة المخزون الدوائي بالصيدلية تظهر مؤشرات الوفرة وجدول تعديل الأسعار والكميات المباشر}
+\end{figure}
+
+\newpage
+\section{الواجهة 19: لوحة طلبات الحجز المؤقت الواردة مع مؤقت الـ TTL وزر تأكيد التسليم}
+شاشة الاستقبال الفوري لطلبات الحجز؛ تبرز الحجز النشط المعلق مع مؤقت المهلة التنازلي الحي (متبقي 29 دقيقة) وزر الإجراء الأخضر البارز \texttt{[تأكيد التسليم]}، وتاريخ الحجوزات المكتملة.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{web_04_reservations_pending.png}
+    \caption{لوحة استقبال طلبات الحجز المؤقت الواردة تظهر العداد التنازلي الحي (TTL)، بيانات المريض، وزر تأكيد التسليم}
+\end{figure}
+
+\newpage
+\section{الواجهة 20: شاشة تأكيد تسليم وصرف الدواء بنجاح للمريض والمحاسبة المالية والمخزنية}
+توثق الواجهة لحظة إتمام المعاملة بنجاح مع إشعار النجاح الأخضر المعتمد: "تم تأكيد تسليم الدواء للمريض بنجاح"، وتحديث حالة الطلب فورياً إلى "تم التسليم والمحاسبة" وخصم المخزون نهائياً.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{web_05_reservations_confirmed.png}
+    \caption{شاشة الصيدلية بعد إتمام تسليم الدواء تظهر إشعار النجاح الأخضر وتحديث حالة الطلب إلى مكتمل وتمت المحاسبة}
+\end{figure}
+
+% =========================================================================
+% الفصل الرابع: حالات الاستخدام
+% =========================================================================
+\chapter{التوثيق التفصيلي لحالات الاستخدام الهندسية}
+
+\section{مصفوفة حالات الاستخدام والأدوار الفاعلة}
+\begin{table}[htbp]
+\centering \small
+\begin{tabularx}{\textwidth}{l p{4.5cm} l X}
+\toprule
+\textbf{المعرف} & \textbf{اسم حالة الاستخدام} & \textbf{الفاعل الأساسي} & \textbf{المرجع المرئي بالتقرير} \\
+\midrule
+\texttt{UC-01} & تسجيل الدخول والمصادقة & المريض / الصيدلي & الشكل (1) والشكل (16) \\
+\texttt{UC-02} & البحث الجغرافي وخوارزمية هافرسين & المريض (Flutter) & الشكل (3) والشكل (4) \\
+\texttt{UC-03} & تصفية وفرز نتائج الأدوية & المريض (Flutter) & الشكل (6) \\
+\texttt{UC-04} & حجز الدواء وقفل المخزون (TTL) & المريض (Flutter) & الشكل (8) والشكل (9) \\
+\texttt{UC-05} & استعراض تذكرة الحجز وخريطة المسار & المريض (Flutter) & الشكل (7) والشكل (9) \\
+\texttt{UC-06} & متابعة الحجوزات الشخصية & المريض (Flutter) & الشكل (10) \\
+\texttt{UC-07} & إدارة المفضلة بدون إنترنت (SQLite) & المريض (Flutter) & الشكل (11) والشكل (12) \\
+\texttt{UC-08} & إدارة مخزون وأسعار الصيدلية & الصيدلي (Web) & الشكل (18) \\
+\texttt{UC-09} & استقبال وتأكيد صرف تذكرة الحجز & الصيدلي (Web) & الشكل (9) والشكل (19) والشكل (20) \\
+\texttt{UC-10} & استرجاع المخزون التلقائي (TTL Expiry) & النظام المركزي (Server) & محرك الجدولة التلقائي بالخادم \\
+\texttt{UC-11} & الإشراف العام وإدارة الشبكة وتكاملات B2B & المشرف العام (Admin) & الشكل (17) \\
+\texttt{UC-12} & المزامنة البرمجية لأنظمة الـ POS & الشركاء (B2B System) & الشكل (15) والشكل (17) بوابة الربط البرمجي \\
+\bottomrule
+\end{tabularx}
+\caption{مصفوفة حالات الاستخدام وارتباطها بالواجهات المصورة}
+\end{table}
+
+\section{التوصيف الهندسي لحالات الاستخدام الرئيسية}
+
+\subsection{UC-01: تسجيل الدخول والمصادقة الرقمية}
+\begin{tcolorbox}[title=\textbf{بطاقة UC-01: تسجيل الدخول (مرتبط بالشكل 1 و 15)}]
+\textbf{الفاعل:} المريض أو الصيدلي.\\
+\textbf{الخطوات:} إدخال البريد وكلمة المرور -> إرسال \texttt{POST /auth/login} -> التحقق من التجزئة -> إصدار توكن Sanctum -> فتح لوحة التحكم الرئيسية.
+\end{tcolorbox}
+
+\subsection{UC-02: البحث الجغرافي بـ Haversine}
+\begin{tcolorbox}[title=\textbf{بطاقة UC-02: البحث الجغرافي (مرتبط بالشكل 3 و 4)}]
+\textbf{الفاعل:} المريض.\\
+\textbf{الخطوات:} إدخال اسم الدواء -> جلب إحداثيات GPS -> حساب المسافة بالخادم بالكيلومتر -> فرز النتائج من الصيدلية الأقرب للأبعد وعرض كروت الأدوية.
+\end{tcolorbox}
+
+\subsection{UC-04: حجز الدواء وقفل المخزون (TTL)}
+\begin{tcolorbox}[title=\textbf{بطاقة UC-04: حجز الدواء (مرتبط بالشكل 8 و 9)}]
+\textbf{الفاعل:} المريض.\\
+\textbf{الخطوات:} تحديد الكمية -> قفل المخزون تشاؤمياً (\texttt{FOR UPDATE}) -> خصم المتاح -> إصدار تذكرة بمهلة 30 دقيقة وكود حجز فريد ثابت لا يتغير.
+\end{tcolorbox}
+
+\subsection{UC-09: استقبال وتأكيد صرف تذكرة الحجز}
+\begin{tcolorbox}[title=\textbf{بطاقة UC-09: تأكيد الصرف (مرتبط بالشكل 9 و 16)}]
+\textbf{الفاعل:} الصيدلي.\\
+\textbf{الخطوات:} استقبال الطلب لحظياً -> مطابقة رمز التذكرة أو QR من هاتف المريض -> النقر على "تأكيد الاستلام والصرف" -> تحول حالة الحجز إلى مكتمل بالخادم وتطبيق المريض.
+\end{tcolorbox}
+
+% =========================================================================
+% المراجع الأكاديمية
+\chapter{المراجع الأكاديمية (References - APA 7th)}
+\begin{thebibliography}{9}
+\bibitem{apa} American Psychological Association. (2020). \textit{Publication manual of the American Psychological Association} (7th ed.). American Psychological Association.
+\bibitem{fielding} Fielding, R. T. (2000). \textit{Architectural styles and the design of network-based software architectures} (Doctoral dissertation). University of California, Irvine.
+\bibitem{flutter} Google. (2024). \textit{Flutter architectural overview and Clean Code patterns}. Google Open Source Documentation.
+\bibitem{martin} Martin, R. C. (2018). \textit{Clean architecture: A craftsman's guide to software structure and design}. Prentice Hall.
+\bibitem{otwell} Otwell, T. (2024). \textit{Laravel: The PHP framework for web artisans (Documentation v11)}. Laravel LLC.
+\bibitem{tanenbaum} Tanenbaum, A. S., \& Van Steen, M. (2017). \textit{Distributed systems: Principles and paradigms} (3rd ed.). CreateSpace Independent Publishing Platform.
+\end{thebibliography}
+
+\end{document}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class PharmaTheme {
@@ -36,6 +37,7 @@ class PharmaTheme {
       brightness: Brightness.light,
       primaryColor: primaryGreen,
       scaffoldBackgroundColor: backgroundLight,
+      splashFactory: InkSparkle.splashFactory,
       colorScheme: const ColorScheme.light(
         primary: primaryGreen,
         secondary: primaryGreenLight,
@@ -43,6 +45,20 @@ class PharmaTheme {
         error: statusDanger,
         onPrimary: Colors.white,
         onSurface: textMain,
+        onSurfaceVariant: textMuted,
+      ),
+      listTileTheme: ListTileThemeData(
+        textColor: textMain,
+        iconColor: primaryGreenDark,
+        titleTextStyle: GoogleFonts.tajawal(
+          color: textMain,
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+        ),
+        subtitleTextStyle: GoogleFonts.tajawal(
+          color: textMuted,
+          fontSize: 11,
+        ),
       ),
       textTheme: baseTextTheme.apply(
         bodyColor: textMain,
@@ -52,6 +68,13 @@ class PharmaTheme {
         backgroundColor: surfaceWhite,
         elevation: 0,
         centerTitle: false,
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+          systemNavigationBarColor: Colors.white,
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
         iconTheme: const IconThemeData(color: primaryGreenDark),
         titleTextStyle: GoogleFonts.tajawal(
           color: textMain,
@@ -115,13 +138,28 @@ class PharmaTheme {
       brightness: Brightness.dark,
       primaryColor: primaryGreenLight,
       scaffoldBackgroundColor: darkBackground,
+      splashFactory: InkSparkle.splashFactory,
       colorScheme: const ColorScheme.dark(
         primary: primaryGreenLight,
         secondary: darkNeonGreen,
         surface: darkSurface,
         error: statusDanger,
-        onPrimary: Colors.white,
+        onPrimary: darkBackground,
         onSurface: darkTextMain,
+        onSurfaceVariant: darkTextMuted,
+      ),
+      listTileTheme: ListTileThemeData(
+        textColor: darkTextMain,
+        iconColor: darkNeonGreen,
+        titleTextStyle: GoogleFonts.tajawal(
+          color: darkTextMain,
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+        ),
+        subtitleTextStyle: GoogleFonts.tajawal(
+          color: darkTextMuted,
+          fontSize: 11,
+        ),
       ),
       textTheme: baseTextTheme.apply(
         bodyColor: darkTextMain,
@@ -131,6 +169,13 @@ class PharmaTheme {
         backgroundColor: darkSurface,
         elevation: 0,
         centerTitle: false,
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+          systemNavigationBarColor: darkBackground,
+          systemNavigationBarIconBrightness: Brightness.light,
+        ),
         iconTheme: const IconThemeData(color: darkNeonGreen),
         titleTextStyle: GoogleFonts.tajawal(
           color: darkTextMain,

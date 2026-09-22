@@ -20,11 +20,33 @@
             تظهر هنا طلبات الحجز المؤقت التي قام المرضى بإرسالها من تطبيق الموبايل لحظياً، مع حفظ الكميات لهم لمدة 30 دقيقة.
         </p>
 
+        @if($allPharmacies->count() > 1)
+            <div style="background: var(--mint-bg); border: 1px solid var(--mint-accent); border-radius: 12px; padding: 12px 16px; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-weight: 700; color: var(--primary-dark);">🏢 تصفية واستعراض الصيدلية:</span>
+                    <select onchange="window.location.href='{{ route('pharmacy.reservations') }}?pharmacy_id=' + this.value" class="form-control" style="width: auto; padding: 6px 14px; font-weight: 600; display: inline-block;">
+                        <option value="all" {{ $selectedPharmacyId === 'all' ? 'selected' : '' }}>🌟 كافة الصيدليات المشتركة (عرض شامل)</option>
+                        @foreach($allPharmacies as $p)
+                            <option value="{{ $p->id }}" {{ (string)$selectedPharmacyId === (string)$p->id ? 'selected' : '' }}>
+                                {{ $p->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div style="font-size: 0.9rem; color: var(--primary-dark); font-weight: 600;">
+                    إجمالي الحجوزات: <strong>{{ count($reservations) }}</strong>
+                </div>
+            </div>
+        @endif
+
         <div class="table-responsive" id="reservations-table-wrapper">
             <table>
                 <thead>
                     <tr>
                         <th>رمز الحجز</th>
+                        @if($isSuperAdmin || $selectedPharmacyId === 'all')
+                            <th>الصيدلية المستلمة</th>
+                        @endif
                         <th>اسم المريض والهاتف</th>
                         <th>الأدوية المطلوبة والكمية</th>
                         <th>الإجمالي</th>
@@ -40,6 +62,12 @@
                                 <strong style="color: var(--primary); font-size: 1.05rem;">{{ $res->reservation_code }}</strong>
                                 <div style="font-size: 0.75rem; color: var(--text-muted);">{{ $res->created_at->format('Y-m-d H:i') }}</div>
                             </td>
+                            @if($isSuperAdmin || $selectedPharmacyId === 'all')
+                                <td>
+                                    <span style="font-weight: 700; color: var(--primary-dark);">{{ $res->pharmacy?->name ?? 'غير محدد' }}</span>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">{{ $res->pharmacy?->address }}</div>
+                                </td>
+                            @endif
                             <td>
                                 <strong>{{ $res->user->name }}</strong>
                                 <div style="font-size: 0.85rem; color: var(--text-muted);">{{ $res->user->phone ?? 'بدون هاتف' }}</div>
@@ -92,7 +120,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            <td colspan="{{ ($isSuperAdmin || $selectedPharmacyId === 'all') ? '8' : '7' }}" style="text-align: center; padding: 3rem; color: var(--text-muted);">
                                 لا توجد حجوزات واردة حالياً. ستظهر هنا فور قيام أي مريض بالحجز عبر تطبيق الموبايل.
                             </td>
                         </tr>

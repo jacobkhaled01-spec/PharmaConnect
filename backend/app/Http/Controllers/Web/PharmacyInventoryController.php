@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Medicine;
 use App\Models\Pharmacy;
 use App\Models\PharmacyMedicine;
+use App\Models\Reservation;
 use App\Services\ReservationService;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -110,14 +111,31 @@ class PharmacyInventoryController extends Controller
     }
 
     /**
-     * استعراض طلبات الحجز اللحظية الواردة للصيدلية
+     * استعراض طلبات الحجز اللحظية الواردة للصيدلية أو لكافة الصيدليات للمشرف
      */
-    public function reservations(): View
+    public function reservations(Request $request): View
     {
-        $pharmacy = $this->getCurrentPharmacy();
-        $reservations = $this->reservationService->getPharmacyReservations($pharmacy->id);
+        $user = Auth::user();
+        $allPharmacies = Pharmacy::all();
 
-        return view('pharmacy.reservations', compact('pharmacy', 'reservations'));
+        $isSuperAdmin = $user->isAdmin();
+
+        // إتاحة تصفية الحجوزات أو عرض الكل للصيدليات والمشرف
+        $defaultId = $user->pharmacy ? (string) $user->pharmacy->id : 'all';
+        $selectedPharmacyId = (string) $request->query('pharmacy_id', session('active_reservations_pharmacy_id', $defaultId));
+        session(['active_reservations_pharmacy_id' => $selectedPharmacyId]);
+
+        if ($selectedPharmacyId === 'all' || empty($selectedPharmacyId)) {
+            $pharmacy = (object) ['name' => 'كافة الصيدليات المشتركة', 'id' => 0];
+            $reservations = Reservation::with(['user', 'pharmacy', 'reservationItems.pharmacyMedicine.medicine'])
+                ->latest()
+                ->get();
+        } else {
+            $pharmacy = Pharmacy::find((int) $selectedPharmacyId) ?? ($user->pharmacy ?? Pharmacy::firstOrFail());
+            $reservations = $this->reservationService->getPharmacyReservations($pharmacy->id);
+        }
+
+        return view('pharmacy.reservations', compact('pharmacy', 'reservations', 'allPharmacies', 'selectedPharmacyId', 'isSuperAdmin'));
     }
 
     /**
@@ -125,10 +143,11 @@ class PharmacyInventoryController extends Controller
      */
     public function confirmPickup(int $id): RedirectResponse
     {
-        $pharmacy = $this->getCurrentPharmacy();
+        $user = Auth::user();
+        $pharmacyId = $user->pharmacy ? $user->pharmacy->id : 0;
 
         try {
-            $this->reservationService->confirmPickup($id, $pharmacy->id);
+            $this->reservationService->confirmPickup($id, $pharmacyId);
 
             return back()->with('success', 'تم تأكيد تسليم الدواء للمريض بنجاح.');
         } catch (Exception $e) {

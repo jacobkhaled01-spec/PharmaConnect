@@ -6,8 +6,9 @@ class AppConstants {
   static const String appTagline = 'المنصة الذكية لتتبع وفرة الأدوية بين الصيدليات';
 
   // Base API Configuration
-  // لتفعيل الاتصال بالخادم السحابي الحي على Render، اجعل هذه القيمة true
-  static const bool useCloudBackend = true;
+  // افتراضياً: false لاستخدام الخادم المحلي (127.0.0.1:8000) ليتطابق مع لوحة تحكم الويب المحلية
+  // للاتصال بالخادم السحابي الحي على Render، اجعل هذه القيمة true
+  static const bool useCloudBackend = false;
   static const String cloudBaseUrl = 'https://pharmaconnect-dso7.onrender.com/api/v1';
 
   static String get baseUrl {
@@ -31,4 +32,14 @@ class AppConstants {
   // Business Rules Constants
   static const int defaultTtlMinutes = 30;
   static const double defaultSearchRadiusKm = 10.0;
+
+  // Named Routes (المحاضرة 8: التنقل عبر المسارات المسماة)
+  static const String initialRoute = '/';
+  static const String homeRoute = '/home';
+  static const String authRoute = '/auth';
+  static const String reservationsRoute = '/reservations';
+  static const String savedMedicinesRoute = '/saved_medicines';
+  static const String pharmacyApiRoute = '/pharmacy_api';
+  static const String profileRoute = '/profile';
+  static const String medicineDetailsRoute = '/medicine_details';
 }

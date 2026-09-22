@@ -21,7 +21,7 @@ class ReservationResource extends JsonResource
             'total_amount' => (float) $this->total_amount,
             'currency' => 'YER',
             'expires_at' => $this->expires_at?->toIso8601String(),
-            'ttl_seconds_remaining' => $this->expires_at ? max(0, now()->diffInSeconds($this->expires_at, false)) : 0,
+            'ttl_seconds_remaining' => $this->expires_at ? (int) max(0, (int) now()->diffInSeconds($this->expires_at, false)) : 0,
             'is_expired' => $this->isExpired(),
             'pharmacy' => [
                 'id' => $this->pharmacy->id,

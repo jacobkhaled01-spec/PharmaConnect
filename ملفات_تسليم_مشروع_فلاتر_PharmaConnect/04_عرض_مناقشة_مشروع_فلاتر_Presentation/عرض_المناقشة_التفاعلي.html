@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>عرض مناقشة مشروع فلاتر (الجانب العملي) | نظام PharmaConnect | جامعة إب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0D9488;
+      --primary-dark: #064E3B;
+      --primary-emerald: #059669;
+      --accent: #10B981;
+      --accent-mint: #D1FAE5;
+      --bg-dark: #0F172A;
+      --bg-surface: #1E293B;
+      --bg-card: #FFFFFF;
+      --text-main: #0F172A;
+      --text-light: #F8FAFC;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 6.66%;
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    header {
+      padding: 12px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 100;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary-emerald), var(--primary));
+      color: white;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+    }
+    .brand-title {
+      font-size: 15px;
+      color: #94A3B8;
+      font-weight: 600;
+    }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: white;
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn:hover {
+      background: var(--primary);
+      border-color: var(--accent);
+      color: white;
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--accent);
+    }
+
+    .deck-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 24px 36px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-40px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      background: #FFFFFF;
+      color: var(--text-main);
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #E2E8F0;
+    }
+    .slide-category {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .slide-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--bg-dark);
+      line-height: 1.25;
+    }
+    .slide-speaker {
+      background: var(--accent-mint);
+      color: var(--primary-dark);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .card {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .card-accent {
+      background: #F0FDF4;
+      border-color: #86EFAC;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title-primary { color: var(--primary-dark); }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .bullet-item {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #1E293B;
+      position: relative;
+      padding-right: 18px;
+    }
+    .bullet-item::before {
+      content: "•";
+      position: absolute;
+      right: 0;
+      top: 0;
+      color: var(--primary);
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .code-container {
+      background: #020617;
+      border-radius: 16px;
+      border: 1px solid #1E293B;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .code-header {
+      background: #0F172A;
+      padding: 9px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1E293B;
+    }
+    .code-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #F8FAFC;
+      direction: ltr;
+      text-align: left;
+    }
+    .code-lang-tag {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34D399;
+      border: 1px solid #10B981;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      direction: ltr;
+    }
+    .code-box {
+      background: #020617;
+      color: #38BDF8;
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', Consolas, "Fira Code", monospace;
+      font-size: 11.5px;
+      direction: ltr;
+      text-align: left;
+      line-height: 1.5;
+      overflow: auto;
+      flex: 1;
+      white-space: pre;
+    }
+
+    .title-slide {
+      background: linear-gradient(135deg, #064E3B 0%, #0F172A 100%);
+      color: white;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      border: 2px solid var(--accent);
+    }
+    .title-badge {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid var(--accent);
+      color: #6EE7B7;
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: inline-block;
+    }
+    .main-title {
+      font-size: 40px;
+      font-weight: 900;
+      color: #FFFFFF;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    .sub-title {
+      font-size: 17px;
+      color: #A7F3D0;
+      max-width: 800px;
+      margin: 0 auto 28px;
+      line-height: 1.6;
+    }
+    .tech-stack-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+    .tech-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 7px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #E2E8F0;
+    }
+
+    footer {
+      padding: 10px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.95);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 100;
+    }
+    .slide-counter {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #94A3B8;
+    }
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .speaker-drawer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #020617;
+      color: #E2E8F0;
+      border-top: 3px solid var(--primary);
+      padding: 20px 32px;
+      max-height: 38vh;
+      overflow-y: auto;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 2000;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.7);
+    }
+    .speaker-drawer.open {
+      transform: translateY(0);
+    }
+    .speaker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 6px;
+    }
+    .speaker-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .speaker-text {
+      font-size: 15px;
+      line-height: 1.8;
+      color: #F8FAFC;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Progress Top Bar -->
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-badge">فلاتر (عملي) ⚡</div>
+      <div class="brand-title">عرض مشروع مقرر فلاتر — نظام PharmaConnect | جامعة إب</div>
+    </div>
+    <div class="header-controls">
+      <button class="btn" id="btnNotes" onclick="toggleSpeakerNotes()">🎙️ نص الإلقاء (S)</button>
+      <button class="btn" id="btnFullscreen" onclick="toggleFullscreen()">⛶ شاشة كاملة (F)</button>
+    </div>
+  </header>
+
+  <!-- Deck Container -->
+  <div class="deck-container">
+
+    <!-- SLIDE 1 (الغلاف الأكاديمي) -->
+    <div class="slide title-slide active" data-speaker="مشروع مقرر: فلاتر (الجانب العملي) — جامعة إب">
+      <div class="title-badge">مشروع مقرر: فلاتر (الجانب العملي) — جامعة إب</div>
+      <h1 class="main-title">نظام فارما-كونكت (PharmaConnect)</h1>
+      <p class="sub-title">تطبيق الهاتف الذكي لتتبع وفرة الأدوية وإدارة الحجوزات اللحظية عبر إطار عمل Flutter المتقدم</p>
+      <div class="tech-stack-row">
+        <div class="tech-pill">Flutter 3 & Dart</div><div class="tech-pill">SQFlite Offline-First</div><div class="tech-pill">State Management</div><div class="tech-pill">RESTful APIs</div><div class="tech-pill">Medical UI/UX</div><div class="tech-pill">Light & Dark Theme</div>
+      </div>
+      <p style="color: #A7F3D0; font-size: 15px; font-weight: 700;">إعداد الفريق الطلابي: يعقوب المهاجري، سليمان العربي، مالك جبران  |  إشراف: م. سليمان الشوصي  |  2026 م</p>
+    </div>
+
+    <!-- SLIDE 2 (المحاضرة 1: هيكلية فلاتر وتعدد المنصات والتهيئة العامة) -->
+    <div class="slide" data-speaker="المحاضرة 1: هيكلية فلاتر وتعدد المنصات والتهيئة العامة">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 1: هيكلية فلاتر وتعدد المنصات والتهيئة العامة</div>
+          <h2 class="slide-title">معمارية المشروع، نقطة الانطلاق، وملف التبعيات pubspec.yaml</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 2 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>معمارية Clean Architecture:</strong> تنظيم الكود في طبقات معزولة (core, data, presentation).</li><li class="bullet-item"><strong>نقطة الانطلاق main():</strong> دمج WidgetsFlutterBinding.ensureInitialized() لتهيئة قواعد البيانات والخدمات قبل بدء التطبيق.</li><li class="bullet-item"><strong>ودجت الجذر MaterialApp:</strong> إعداد الثيم الفاتح والليلي، وتحديد الصفحة الرئيسية والاتجاه العربي RTL.</li><li class="bullet-item"><strong>تعدد المنصات (Cross-Platform):</strong> تكوين المشروع للعمل بكفاءة على Android، والويب، وسطح المكتب.</li><li class="bullet-item"><strong>إدارة الأصول في pubspec.yaml:</strong> تسجيل خط Cairo الطبي، وحزم sqflite، http، intl.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/main.dart (نقطة الانطلاق وتهيئة MaterialApp)</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>void main() async {
+  // تهيئة الربط البرمجي الداخلي لفلاتر
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // تهيئة قاعدة البيانات المحلية أوفلاين
+  await DatabaseHelper.instance.database;
+  
+  runApp(const PharmaConnectApp());
+}
+
+class PharmaConnectApp extends StatelessWidget {
+  const PharmaConnectApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'PharmaConnect',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system,
+      home: const LoginScreen(),
+    );
+  }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 (المحاضرة 2: أساسيات Dart والأنواع الصارمة و Null Safety) -->
+    <div class="slide" data-speaker="المحاضرة 2: أساسيات Dart والأنواع الصارمة و Null Safety">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 2: أساسيات Dart والأنواع الصارمة و Null Safety</div>
+          <h2 class="slide-title">الأنواع الصارمة (Strict Types) وسلامة المؤشرات الفارغة</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 3 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>التحديد الصارم للأنواع (Type Safety):</strong> الاعتماد الكامل على int، double، String، bool، DateTime بدلاً من dynamic.</li><li class="bullet-item"><strong>Sound Null Safety الكامل:</strong> استخدام علامة الاستفهام (?) للحقول التي تحتمل العدم، والكلمة المفتاحية required للمعاملات الإجبارية.</li><li class="bullet-item"><strong>التهيئة المتأخرة (late):</strong> استخدام late Controller مع الودجات لضمان التهيئة الآمنة في initState.</li><li class="bullet-item"><strong>التدقيق الصارم للقيم الحسابية:</strong> حساب الأسعار والكميات والمؤقتات بدقة دون أخطاء في الـ Run-time.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 نمذجة الأنواع الصارمة في Dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>class MedicineModel {
+  final int id;
+  final String tradeName;
+  final String scientificName;
+  final double price;
+  final int availableQuantity;
+  final bool requiresPrescription;
+  final String? imageUrl; // حقل اختياري يقبل null
+
+  MedicineModel({
+    required this.id,
+    required this.tradeName,
+    required this.scientificName,
+    required this.price,
+    required this.availableQuantity,
+    this.requiresPrescription = false,
+    this.imageUrl,
+  });
+
+  bool get isInStock =&gt; availableQuantity &gt; 0;
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 (المحاضرة 3: البرمجة كائنية التوجه OOP ونمذجة البيانات) -->
+    <div class="slide" data-speaker="المحاضرة 3: البرمجة كائنية التوجه OOP ونمذجة البيانات">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 3: البرمجة كائنية التوجه OOP ونمذجة البيانات</div>
+          <h2 class="slide-title">كلاسات النماذج، المشيدات المسماة، ودوال التحويل Serialization</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 4 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>مبادئ OOP:</strong> التغليف (Encapsulation) وتحديد الخصائص كـ final لمنع التعديل غير المقصود.</li><li class="bullet-item"><strong>المشيدات المسماة و Factory Constructors:</strong> دوال بناء مخصصة لتحويل البيانات من الـ JSON والـ Map.</li><li class="bullet-item"><strong>التسلسل المزدوج (Dual Serialization):</strong> دوال fromMap و toMap لتخزين واسترجاع السجلات في قاعدة بيانات SQLite المحلية.</li><li class="bullet-item"><strong>التكامل مع الـ REST API:</strong> دوال fromJson و toJson لتبادل البيانات مع الخادم المركزي.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/data/models/saved_medicine_model.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>class SavedMedicineModel {
+  final int? id;
+  final String name;
+  final String scientificName;
+  final double price;
+  final String pharmacyName;
+  final String savedAt;
+
+  SavedMedicineModel({
+    this.id,
+    required this.name,
+    required this.scientificName,
+    required this.price,
+    required this.pharmacyName,
+    required this.savedAt,
+  });
+
+  // تحويل من Map (SQLite Query Result) إلى Object
+  factory SavedMedicineModel.fromMap(Map&lt;String, dynamic&gt; map) {
+    return SavedMedicineModel(
+      id: map['id'] as int?,
+      name: map['name'] as String,
+      scientificName: map['scientific_name'] as String,
+      price: (map['price'] as num).toDouble(),
+      pharmacyName: map['pharmacy_name'] as String,
+      savedAt: map['saved_at'] as String,
+    );
+  }
+
+  // تحويل من Object إلى Map للتخزين في SQLite
+  Map&lt;String, dynamic&gt; toMap() =&gt; {
+    'id': id,
+    'name': name,
+    'scientific_name': scientificName,
+    'price': price,
+    'pharmacy_name': pharmacyName,
+    'saved_at': savedAt,
+  };
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 (المحاضرة 4: المفاهيم المتقدمة: المكسينات، التعدادات، والاستثناءات) -->
+    <div class="slide" data-speaker="المحاضرة 4: المفاهيم المتقدمة: المكسينات، التعدادات، والاستثناءات">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 4: المفاهيم المتقدمة: المكسينات، التعدادات، والاستثناءات</div>
+          <h2 class="slide-title">المكسينات (Mixins)، التعدادات (Enums)، ومعالجة الاستثناءات المخصصة</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 5 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>مكسينات إعادة الاستخدام (Mixins):</strong> بناء ValidationMixin لإعادة استخدام دوال التحقق من صحة البريد وكلمة المرور في كافة شاشات الإدخال.</li><li class="bullet-item"><strong>التعدادات الصارمة (Enums):</strong> تعداد ReservationStatus لتمثيل حالات الحجز (pending, confirmed, cancelled, expired) مع دوال مساعدة لترجمة النصوص وألوان الحالات.</li><li class="bullet-item"><strong>كلاسات الاستثناءات المخصصة:</strong> كلاس AppException ومشتقاته (NetworkException, AuthException) لعرض رسائل خطأ واضحة باللغة العربية.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/core/utils/validation_mixin.dart & app_enums.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>// مكسين التحقق من صحة المدخلات
+mixin ValidationMixin {
+  String? validateEmail(String? val) {
+    if (val == null || val.trim().isEmpty) return 'يرجى إدخال البريد الإلكتروني';
+    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(val)) {
+      return 'صيغة البريد الإلكتروني غير صالحة';
+    }
+    return null;
+  }
+}
+
+// تعداد الحالات البرمجية للحجز الدوائي
+enum ReservationStatus { pending, confirmed, cancelled, expired }
+
+extension ReservationStatusX on ReservationStatus {
+  String get arabicLabel {
+    switch (this) {
+      case ReservationStatus.pending: return 'قيد الانتظار';
+      case ReservationStatus.confirmed: return 'تم التسليم والمحاسبة';
+      case ReservationStatus.cancelled: return 'ملغي';
+      case ReservationStatus.expired: return 'منتهي الصلاحية';
+    }
+  }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6 (المحاضرة 5: الودجات الأساسية ودورة الحياة وإدارة الحالة) -->
+    <div class="slide" data-speaker="المحاضرة 5: الودجات الأساسية ودورة الحياة وإدارة الحالة">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 5: الودجات الأساسية ودورة الحياة وإدارة الحالة</div>
+          <h2 class="slide-title">الودجات الأساسية، دورة حياة الودجت، وإدارة الحالة بـ setState</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 6 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>StatelessWidget مقابل StatefulWidget:</strong> فصل الودجات الثابتة لعرض البيانات عن الودجات التفاعلية ذات الحالة المتغيرة.</li><li class="bullet-item"><strong>دورة حياة الودجت (Lifecycle):</strong> تهيئة المتغيرات والاشتراكات في initState()، وإلغاء تحرير الموارد في dispose().</li><li class="bullet-item"><strong>إدارة الحالة اللحظية بـ setState():</strong> تحديث الواجهات فورياً عند تغيير مدخلات البحث، أو تفعيل الوضع الليلي، أو تغيير عدادات الحجز.</li><li class="bullet-item"><strong>ودجات التخطيط الأساسية:</strong> Scaffold، Container، Row، Column، Padding، SingleChildScrollView.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 تطبيق دورة الحياة وإدارة الحالة التفاعلية</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>class MedicineSearchScreen extends StatefulWidget {
+  const MedicineSearchScreen({super.key});
+
+  @override
+  State&lt;MedicineSearchScreen&gt; createState() =&gt; _MedicineSearchScreenState();
+}
+
+class _MedicineSearchScreenState extends State&lt;MedicineSearchScreen&gt; {
+  late TextEditingController _searchCtrl;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchCtrl = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose(); // منع تسريب الذاكرة (Memory Leak)
+    super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    setState(() {
+      _isLoading = true; // إعادة بناء الواجهة لعرض مؤشر التحميل
+    });
+  }
+  ...
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7 (المحاضرة 6: الكروت والقوائم التفاعلية والوسائط) -->
+    <div class="slide" data-speaker="المحاضرة 6: الكروت والقوائم التفاعلية والوسائط">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 6: الكروت والقوائم التفاعلية والوسائط</div>
+          <h2 class="slide-title">بطاقات الأدوية (Cards)، القوائم المعزولة، وأزرار التفاعل</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 7 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>ودجت Card المخصص:</strong> بناء MedicineCardWidget بحواف منحنية (RoundedRectangleBorder) مع ظلال ناعمة وتنسيق طبي مميز.</li><li class="bullet-item"><strong>القوائم عالية الأداء (ListView.builder):</strong> بناء قوائم الأدوية مع ميزة إعادة التدوير لضمان سرعة التمرير وسلاسة الأداء في القوائم الطويلة.</li><li class="bullet-item"><strong>الشبكات التفاعلية (GridView.builder):</strong> عرض الأدوية في شبكة متجاوبة للأجهزة اللوحية وشاشات العرض الواسعة.</li><li class="bullet-item"><strong>أزرار الإجراءات المتنوعة:</strong> أزرار ElevatedButton لحجز الدواء، OutlinedButton لإضافة الدواء لقاعدة SQLite المحلية، و IconButton للإجراءات السريعة.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/presentation/widgets/medicine_card_widget.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>Widget buildMedicineCard(BuildContext context, MedicineModel med) {
+  return Card(
+    elevation: 2,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    child: Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(med.tradeName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              Text('${med.price.toStringAsFixed(0)} ر.ي', style: TextStyle(color: Theme.of(context).primaryColor, fontWeight: FontWeight.bold)),
+            ],
+          ),
+          Text(med.scientificName, style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: med.isInStock ? () =&gt; _reserve(med) : null,
+                  icon: const Icon(Icons.bookmark_add_outlined),
+                  label: Text(med.isInStock ? 'حجز فوري (30 د)' : 'غير متوفر'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.filledTonal(
+                icon: const Icon(Icons.star_border),
+                onPressed: () =&gt; _saveLocally(med),
+                tooltip: 'حفظ محلي في SQLite',
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8 (المحاضرة 7: الهيكل الأساسي والتنقل والـ Drawer) -->
+    <div class="slide" data-speaker="المحاضرة 7: الهيكل الأساسي والتنقل والـ Drawer">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 7: الهيكل الأساسي والتنقل والـ Drawer</div>
+          <h2 class="slide-title">شريط التطبيق (AppBar) والقائمة الجانبية المخصصة (Custom AppDrawer)</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 8 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>شريط التطبيق Scaffold AppBar:</strong> شريط تنقل علوي يحتوي أيقونات الإشعارات وحالة الاتصال وزر فتح القائمة الجانبية.</li><li class="bullet-item"><strong>القائمة الجانبية الكاملة AppDrawerWidget:</strong> تطبيق كافة معايير المحاضرة السابعة بإنشاء Drawer مخصص يحتوي:</li><li class="bullet-item">• <strong>ترويسة المستخدم (UserAccountsDrawerHeader):</strong> اسم المريض والبريد الإلكتروني وأيقونة الحساب الموثق.</li><li class="bullet-item">• <strong>عداد الحجوزات النشطة (Badge):</strong> مؤشر رقمي بارز لعدد التذاكر الجارية.</li><li class="bullet-item">• <strong>مفتاح تبديل الثيم المباشر (SwitchListTile):</strong> التبديل اللحظي بين الوضع الفاتح والليلي.</li><li class="bullet-item">• <strong>روابط التنقل الرسمية:</strong> أدوية محفوظة أوفلاين، تذاكر الحجز، الصيدليات، وتسجيل الخروج.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/presentation/widgets/app_drawer_widget.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>class AppDrawerWidget extends StatelessWidget {
+  const AppDrawerWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          UserAccountsDrawerHeader(
+            accountName: const Text('خالد علي أحمد (مريض موثق)'),
+            accountEmail: const Text('patient@pharmaconnect.ye'),
+            currentAccountPicture: const CircleAvatar(child: Icon(Icons.person, size: 36)),
+            decoration: BoxDecoration(color: Theme.of(context).primaryColor),
+          ),
+          ListTile(
+            leading: const Icon(Icons.bookmark_outline),
+            title: const Text('أدويتي المحفوظة (أوفلاين)'),
+            trailing: const Chip(label: Text('SQLite')),
+            onTap: () =&gt; Navigator.push(context, MaterialPageRoute(builder: (_) =&gt; const SavedMedicinesScreen())),
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.dark_mode_outlined),
+            title: const Text('الوضع الليلي'),
+            value: Theme.of(context).brightness == Brightness.dark,
+            onChanged: (val) =&gt; _toggleTheme(val),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.logout, color: Colors.red),
+            title: const Text('تسجيل الخروج', style: TextStyle(color: Colors.red)),
+            onTap: () =&gt; _handleLogout(context),
+          ),
+        ],
+      ),
+    );
+  }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9 (المحاضرة 8: البرمجة غير المتزامنة والاتصال بالشبكة) -->
+    <div class="slide" data-speaker="المحاضرة 8: البرمجة غير المتزامنة والاتصال بالشبكة">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 8: البرمجة غير المتزامنة والاتصال بالشبكة</div>
+          <h2 class="slide-title">البرمجة غير المتزامنة (Async/Await) واستهلاك RESTful APIs</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 9 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>البرمجة غير المتزامنة (Future & Async/Await):</strong> استدعاء مسارات الخادم في الخلفية دون تجميد واجهة المستخدم (Non-blocking UI).</li><li class="bullet-item"><strong>حزمة http وعزل الطبقات:</strong> إرسال طلبات GET و POST مع الترويسات وتوكن Sanctum Bearer Token المشفر.</li><li class="bullet-item"><strong>ودجت بناء المستقبل FutureBuilder:</strong> التعامل البرمجي الاحترافي مع الحالات الثلاث: حالة الانتظار (CircularProgressIndicator)، حالة النجاح (عرض البيانات)، وحالة الفشل (عرض رسالة الخطأ وزر إعادة المحاولة).</li><li class="bullet-item"><strong>معالجة الاستثناءات وانقطاع الشبكة:</strong> التقاط أخطاء SocketException و TimeoutException بكتل try/catch.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 استهلاك مسارات الـ API عبر FutureBuilder</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>FutureBuilder&lt;List&lt;MedicineModel&gt;&gt;(
+  future: ApiService.searchMedicines(query: _searchQuery),
+  builder: (context, snapshot) {
+    // 1. حالة جاري التحميل
+    if (snapshot.connectionState == ConnectionState.waiting) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    // 2. حالة حدوث خطأ أو انقطاع اتصال
+    if (snapshot.hasError) {
+      return Center(
+        child: Column(
+          children: [
+            const Icon(Icons.cloud_off, size: 48, color: Colors.orange),
+            Text('تعذر الاتصال بالخادم: ${snapshot.error}'),
+            ElevatedButton(onPressed: () =&gt; setState((){}), child: const Text('إعادة المحاولة')),
+          ],
+        ),
+      );
+    }
+    // 3. حالة اكتمال البيانات بنجاح
+    final medicines = snapshot.data ?? [];
+    return ListView.builder(
+      itemCount: medicines.length,
+      itemBuilder: (ctx, i) =&gt; MedicineCardWidget(medicine: medicines[i]),
+    );
+  },
+)</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10 (المحاضرة 9: قواعد البيانات المحلية أوفلاين مع SQFlite) -->
+    <div class="slide" data-speaker="المحاضرة 9: قواعد البيانات المحلية أوفلاين مع SQFlite">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 9: قواعد البيانات المحلية أوفلاين مع SQFlite</div>
+          <h2 class="slide-title">قاعدة البيانات المحلية SQLite بنمط المفرد (CRUD Operations)</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 10 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>حزمة sqflite مع نمط المفرد (Singleton Pattern):</strong> ضمان وجود نسخة واحدة نشطة من اتصال قاعدة البيانات في التطبيق.</li><li class="bullet-item"><strong>إنشاء الجداول والاستعلامات الخام:</strong> جدول saved_medicines لتخزين أدوية المريض المفضلة محلياً.</li><li class="bullet-item"><strong>تنفيذ عمليات الـ CRUD كاملة:</strong></li><li class="bullet-item">• الإدراج (Create): ميثود insertMedicine() لحفظ دواء جديد.</li><li class="bullet-item">• القراءة (Read): ميثود getSavedMedicines() لفرز الأدوية تنازلياً.</li><li class="bullet-item">• التعديل (Update): ميثود updateMedicine() لتعديل الملاحظات والأسعار.</li><li class="bullet-item">• الحذف (Delete): ميثود deleteMedicine() مع تحديث فوري للقائمة.</li><li class="bullet-item"><strong>حوار الإضافة المخصص SavedMedicineDialog:</strong> نافذة showDialog للتحقق من صحة المدخلات وإرسال السجل لقاعدة البيانات.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/data/local/database_helper.dart (كلاس المفرد وعمليات CRUD)</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>class DatabaseHelper {
+  // نمط المفرد (Singleton Pattern)
+  static final DatabaseHelper instance = DatabaseHelper._init();
+  static Database? _database;
+  DatabaseHelper._init();
+
+  Future&lt;Database&gt; get database async {
+    if (_database != null) return _database!;
+    _database = await _initDB('pharma_local.db');
+    return _database!;
+  }
+
+  // إنشاء جدول الأدوية المحفوظة محلياً
+  Future _createDB(Database db, int version) async {
+    await db.execute('''
+      CREATE TABLE saved_medicines (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        scientific_name TEXT NOT NULL,
+        price REAL NOT NULL,
+        pharmacy_name TEXT NOT NULL,
+        saved_at TEXT NOT NULL
+      )
+    ''');
+  }
+
+  // عمليات الـ CRUD الأربع:
+  Future&lt;int&gt; insert(SavedMedicineModel med) async {
+    final db = await instance.database;
+    return await db.insert('saved_medicines', med.toMap());
+  }
+
+  Future&lt;List&lt;SavedMedicineModel&gt;&gt; getAll() async {
+    final db = await instance.database;
+    final result = await db.query('saved_medicines', orderBy: 'id DESC');
+    return result.map((map) =&gt; SavedMedicineModel.fromMap(map)).toList();
+  }
+
+  Future&lt;int&gt; delete(int id) async {
+    final db = await instance.database;
+    return await db.delete('saved_medicines', where: 'id = ?', whereArgs: [id]);
+  }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 11 (المحاضرة 10: عناصر الاختيار والتحكم بالقوائم والتصفية) -->
+    <div class="slide" data-speaker="المحاضرة 10: عناصر الاختيار والتحكم بالقوائم والتصفية">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">المحاضرة 10: عناصر الاختيار والتحكم بالقوائم والتصفية</div>
+          <h2 class="slide-title">عناصر الإدخال والاختيار (Dropdown, Radio, Checkbox, Switch)</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 11 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>بطاقة التصفية الشاملة MedicineFilterCard:</strong> تطبيق كافة عناصر الاختيار الواردة في المحاضرة العاشرة في مكون واحد متماسك:</li><li class="bullet-item">• <strong>القوائم المنسدلة (DropdownButtonFormField):</strong> لاختيار المحافظة والمنطقة ونوع العبوة الدوائية.</li><li class="bullet-item">• <strong>أزرار الراديو (RadioListTile):</strong> لترتيب نتائج البحث (حسب الأرخص سعراً أو الأقرب جغرافياً).</li><li class="bullet-item">• <strong>مربعات الاختيار (CheckboxListTile):</strong> لتصفية الأدوية حسب اشتراط الوصفة الطبية (Rx Only).</li><li class="bullet-item">• <strong>مفاتيح التبديل السريعة (SwitchListTile):</strong> لعرض الصيدليات المناوبة والمفتوحة حالياً فقط.</li><li class="bullet-item">• <strong>أزرار الحفظ وإعادة الضبط:</strong> لإلغاء التصفية أو تطبيق المعايير بنقرة واحدة.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/presentation/widgets/medicine_filter_card.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>// 1. القائمة المنسدلة لاختيار المنطقة
+DropdownButtonFormField&lt;String&gt;(
+  value: selectedDistrict,
+  decoration: const InputDecoration(labelText: 'اختر المنطقة / المديرية'),
+  items: districts.map((d) =&gt; DropdownMenuItem(value: d, child: Text(d))).toList(),
+  onChanged: (val) =&gt; setState(() =&gt; selectedDistrict = val),
+),
+
+// 2. أزرار الراديو لترتيب النتائج
+RadioListTile&lt;SortOption&gt;(
+  title: const Text('الأرخص سعراً أولاً'),
+  value: SortOption.priceAsc,
+  groupValue: selectedSort,
+  onChanged: (val) =&gt; setState(() =&gt; selectedSort = val!),
+),
+
+// 3. مربع الاختيار للوصفات الطبية
+CheckboxListTile(
+  title: const Text('أدوية تصرف بدون وصفة طبية فقط (OTC)'),
+  value: filterOtcOnly,
+  onChanged: (val) =&gt; setState(() =&gt; filterOtcOnly = val ?? false),
+),
+
+// 4. مفتاح التبديل للصيدليات المفتوحة
+SwitchListTile(
+  title: const Text('صيدليات مفتوحة الآن فقط'),
+  value: openOnly,
+  onChanged: (val) =&gt; setState(() =&gt; openOnly = val),
+)</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 12 (ميزة إضافية نوعية: محرك عداد الحجز التفاعلي TTL) -->
+    <div class="slide" data-speaker="ميزة إضافية نوعية: محرك عداد الحجز التفاعلي TTL">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">ميزة إضافية نوعية: محرك عداد الحجز التفاعلي TTL</div>
+          <h2 class="slide-title">مؤقت الحجز المؤقت الذكي (30 دقيقة) والمزامنة الحية بـ Timer.periodic</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 12 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>مؤقت العد التنازلي التفاعلي (Timer.periodic):</strong> احتساب الـ 30 دقيقة المتبقية ثانية بثانية وتحديث واجهة التذكرة.</li><li class="bullet-item"><strong>شريط التقدم البصري (LinearProgressIndicator):</strong> تلوين المؤشر تدريجياً من الأخضر الزمردي إلى البرتقالي ثم الأحمر عند اقتراب النفاذ.</li><li class="bullet-item"><strong>التذكرة الذكية المشفرة:</strong> توليد رمز الاستلام السريع ورقم التذكرة المشفر لإبرازه للصيدلي.</li><li class="bullet-item"><strong>الاستطلاع التلقائي في الخلفية (Polling Sync):</strong> الاستعلام كل ثانيتين عن حالة التذكرة؛ وفور تأكيد الصيدلي بالويب تتحول الشاشة فوراً لشارة النجاح الخضراء.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/presentation/screens/reservation_details_screen.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>void startReservationTimer(DateTime expiresAt) {
+  _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    final now = DateTime.now();
+    final remaining = expiresAt.difference(now);
+    
+    if (remaining.isNegative) {
+      timer.cancel();
+      setState(() {
+        _isExpired = true; // تحول التذكرة لمنتهية الصلاحية
+      });
+    } else {
+      setState(() {
+        _formattedTime = '${remaining.inMinutes}:${(remaining.inSeconds % 60).toString().padLeft(2, '0')}';
+        _progress = remaining.inSeconds / (30 * 60); // احتساب نسبة التقدم
+      });
+    }
+  });
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 13 (ميزة إضافية نوعية: نظام التصميم الطبي المزدوج) -->
+    <div class="slide" data-speaker="ميزة إضافية نوعية: نظام التصميم الطبي المزدوج">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">ميزة إضافية نوعية: نظام التصميم الطبي المزدوج</div>
+          <h2 class="slide-title">نظام الألوان والسمات (ThemeData) والتبديل السلس بين الفاتح والليلي</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 13 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>تخصيص ThemeData الشامل:</strong> تعريف لوحة ألوان طبية معتمدة (#0D9488 و #065F46) مع الأبيض الصافي.</li><li class="bullet-item"><strong>دعم الوضع الليلي الطبي (Medical Dark Mode):</strong> خلفيات كحلية داكنة (#0F172A) مع الحفاظ على وضوح التباين والراحة البصرية.</li><li class="bullet-item"><strong>تخصيص مكونات فلاتر المركزية:</strong> ضبط نمط AppBarTheme، و CardTheme، و ElevatedButtonThemeData، و InputDecorationTheme مركزياً.</li><li class="bullet-item"><strong>الوصولية وسهولة القراءة (WCAG 2.1 AA):</strong> ضبط أحجام الخطوط ونسب التباين العالية للقراءة المريحة لكبار السن والمرضى.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/core/theme/app_theme.dart (تكوين السمات المزدوجة)</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>class AppTheme {
+  static const Color primaryGreen = Color(0xFF0D9488);
+  static const Color darkGreen = Color(0xFF065F46);
+
+  // الثيم النهاري الفاتح
+  static ThemeData get lightTheme =&gt; ThemeData(
+    useMaterial3: true,
+    fontFamily: 'Cairo',
+    brightness: Brightness.light,
+    colorScheme: ColorScheme.fromSeed(seedColor: primaryGreen, primary: primaryGreen),
+    scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+    appBarTheme: const AppBarTheme(backgroundColor: primaryGreen, foregroundColor: Colors.white, elevation: 0),
+    cardTheme: CardTheme(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), elevation: 2),
+  );
+
+  // الثيم الليلي الداكن
+  static ThemeData get darkTheme =&gt; ThemeData(
+    useMaterial3: true,
+    fontFamily: 'Cairo',
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: const Color(0xFF0F172A),
+    colorScheme: const ColorScheme.dark(primary: primaryGreen, surface: Color(0xFF1E293B)),
+  );
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 14 (ميزة إضافية نوعية: بوابة ربط الصيدليات B2B) -->
+    <div class="slide" data-speaker="ميزة إضافية نوعية: بوابة ربط الصيدليات B2B">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">ميزة إضافية نوعية: بوابة ربط الصيدليات B2B</div>
+          <h2 class="slide-title">واجهة طلب الربط البرمجي لأنظمة الصيدليات (TabBar & TabBarView)</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 14 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>أبرز أدوات ومفاهيم فلاتر المطبقة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>ودجات التبويب المتقدمة:</strong> استخدام DefaultTabController مع TabBar و TabBarView للتنقل بين شاشات الربط والتوثيق البرمجي والـ Endpoints.</li><li class="bullet-item"><strong>نموذج إدخال الترخيص وبيانات الصيدلية:</strong> نموذج فلاتر متقدم Form مع حقول TextFormField مدعمة بمكسين التحقق.</li><li class="bullet-item"><strong>عرض بطاقات مزايا الربط:</strong> استعراض ميزات التزامن الآلي وأمان الـ OAuth2 عبر شبكات كروت تفاعلية.</li><li class="bullet-item"><strong>إصدار مفاتيح واجهة التطبيقات (API Keys):</strong> تمكين الصيدلي من إرسال طلب الربط واعتماد مفتاحه السري.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 lib/presentation/screens/pharmacy_api_screen.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>DefaultTabController(
+  length: 3,
+  child: Scaffold(
+    appBar: AppBar(
+      title: const Text('بوابة ربط الصيدليات (B2B API)'),
+      bottom: const TabBar(
+        tabs: [
+          Tab(icon: Icon(Icons.key_outlined), text: 'طلب المفتاح'),
+          Tab(icon: Icon(Icons.description_outlined), text: 'دليل الربط'),
+          Tab(icon: Icon(Icons.code_outlined), text: 'مسارات API'),
+        ],
+      ),
+    ),
+    body: const TabBarView(
+      children: [
+        ApiKeyRequestTab(),
+        ApiDocumentationTab(),
+        ApiEndpointsTab(),
+      ],
+    ),
+  ),
+)</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 15 (ضمان الجودة، الاختبارات المؤتمتة، وخاتمة الدفاع) -->
+    <div class="slide" data-speaker="ضمان الجودة، الاختبارات المؤتمتة، وخاتمة الدفاع">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">ضمان الجودة، الاختبارات المؤتمتة، وخاتمة الدفاع</div>
+          <h2 class="slide-title">الاختبارات المؤتمتة (100% Pass) وبناء حزمة الأندرويد (APK)</h2>
+        </div>
+        <div class="slide-speaker">الشريحة 15 من 15</div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-title card-title-primary">
+            <span>✨</span>
+            <span>مؤشرات الجودة ومخرجات المشروع المسلمة:</span>
+          </div>
+          <ul class="bullet-list">
+            <li class="bullet-item"><strong>اختبارات فلاتر المؤتمتة (Flutter Test):</strong> نجاح كافة اختبارات الوحدة والواجهات بنسبة 100% (Local Database & Widget Tests).</li><li class="bullet-item"><strong>فحص تحليل الكود (Flutter Analyze):</strong> صفر أخطاء وصفر تحذيرات برمجية (0 issues found).</li><li class="bullet-item"><strong>حزمة الأندرويد التنفيذية (PharmaConnect.apk):</strong> ملف تنفيذي جاهز بحجم 54.6 ميجابايت ومثبت بنجاح على أجهزة حقيقية.</li><li class="bullet-item"><strong>حزمة التسليم المخصصة:</strong> مجلد مستقل يحتوي الكود النظيف، قاعدة البيانات، والتقرير الأكاديمي المعتمد.</li><li class="bullet-item"><strong>شكر وتقدير:</strong> نتقدم بخالص الشكر والامتنان لأستاذنا القدير <strong>م. سليمان الشوصي</strong> على جهوده وتوجيهاته القيمة طوال الفصل الدراسي.</li>
+          </ul>
+        </div>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">💻 test/local_database_and_components_test.dart</span>
+            <span class="code-lang-tag">Flutter / Dart</span>
+          </div>
+          <pre class="code-box"><code>void main() {
+  group('اختبارات مكونات فلاتر وقاعدة البيانات المحلية', () {
+    test('اختبار إنشاء كائن الدواء وتحويلات Map', () {
+      final med = SavedMedicineModel(
+        name: 'Panadol Extra',
+        scientificName: 'Paracetamol',
+        price: 1200.0,
+        pharmacyName: 'صيدلية الشفاء',
+        savedAt: DateTime.now().toIso8601String(),
+      );
+      final map = med.toMap();
+      final fromMapMed = SavedMedicineModel.fromMap(map);
+      expect(fromMapMed.name, equals('Panadol Extra'));
+      expect(fromMapMed.price, equals(1200.0));
+    });
+  });
+}
+// النتيجة: 00:02 +10: All tests passed!</code></pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer Navigation -->
+  <footer>
+    <div class="slide-counter" id="slideCounter">الشريحة 1 من 15</div>
+    <div class="nav-buttons">
+      <button class="btn" id="btnPrev" onclick="prevSlide()" disabled>السابق ➡</button>
+      <button class="btn btn-primary" id="btnNext" onclick="nextSlide()">⬅ التالي</button>
+    </div>
+  </footer>
+
+  <!-- Speaker Notes Drawer -->
+  <div class="speaker-drawer" id="speakerDrawer">
+    <div class="speaker-header">
+      <div class="speaker-title" id="drawerTitle">🎙️ نص الإلقاء المقترح لمناقشة فلاتر</div>
+      <button class="btn" style="padding: 2px 10px;" onclick="toggleSpeakerNotes()">✕ إغلاق</button>
+    </div>
+    <div class="speaker-text" id="drawerText"></div>
+  </div>
+
+  <script>
+    const speakerScripts = [
+      "بسم الله الرحمن الرحيم. نرحب بأستاذنا الفاضل م. سليمان الشوصي، مدرس الجانب العملي لمقرر فلاتر بكلية الحاسبات والعلوم التطبيقية بجامعة إب. يسعدنا أن نقدم لكم اليوم العرض التقديمي الشامل لمشروعنا PharmaConnect، وهو تطبيق هاتف محمول متكامل مبني بفلاتر يحل معضلة البحث الشاق عن الأدوية الحيوية من خلال ربط المريض بالصيدليات في الوقت الفعلي مع دعم كامل للعمل أوفلاين.",
+      "نبدأ مع المحاضرة الأولى؛ قمنا بتنظيم المشروع وفق معمارية Clean Architecture، حيث نستخدم في main.dart ميثود WidgetsFlutterBinding لتهيئة محرك SQLite قبل استدعاء runApp(). كما قمنا بضبط ودجت MaterialApp بالكامل لتدعم الوضعين الفاتح والليلي بالثيم الطبي المخصص، مع تسجيل الخط العربي الرسمي والأيقونات والحزم في ملف pubspec.yaml.",
+      "تطبيقاً لمفاهيم المحاضرة الثانية، تم بناء كود المشروع بلغة Dart وفق نظام Sound Null Safety بنسبة 100%. تم حظر استخدام dynamic واستبدالها بأنواع صارمة ومحددة مثل int و double و String. وتحديد الحقول الاختيارية بوضوح واستخدام required في مشيدات الكلاسات لمنع أي Null Pointer Exceptions أثناء تشغيل التطبيق.",
+      "في المحاضرة الثالثة، قمنا بتطبيق مبادئ OOP كاملة في كلاسات الموديل. نرى هنا كلاس SavedMedicineModel؛ يحتوي على مشيد رسمي ودوال Factory لتحويل مصفوفات الـ Map الناتجة عن استعلامات SQLite إلى كائنات برمجية قوية النوع، وكذلك دالة toMap لإعادة تحويل الكائن لمصفوفة مفاتيح وقيم جاهزة للإدراج في قاعدة البيانات.",
+      "وفق مفردات المحاضرة الرابعة، صممنا ValidationMixin لتجريد عمليات التحقق من صحة المدخلات بواسطة التعبيرات القياسية Regex وإعادة استخدامها في شاشات تسجيل الدخول وإنشاء الحساب. كما عرفنا التعدادات Enums مع الـ Extensions لربط الحالات المنطقية بالترجمة العربية الرسمية وألوان الواجهات الطبية.",
+      "في المحاضرة الخامسة، أتقنا إدارة دورة حياة الودجات. في الشاشات التفاعلية، نستخدم initState لتهيئة وحدات التحكم TextEditingController ونحرص بشدة على استدعاء dispose() لتحرير الذاكرة ومنع أي Memory Leak. ونعتمد setState() لتحديث واجهات البحث والحجز لحظياً عند تفاعل المستخدم.",
+      "وفق المحاضرة السادسة، قمنا بتطوير ودجت بطاقة الدواء MedicineCardWidget باستخدام Card ذو حواف دائرية وتنسيق هرمي مرتب. تستعرض البطاقة الاسم التجاري والعلمي والسعر، وتوفر زراً تفاعلياً للحجز وزراً لحفظ الدواء مباشرة في قاعدة البيانات المحلية SQFlite مع استعراضها داخل ListView.builder ذو كفاءة عالية.",
+      "في المحاضرة السابعة، شيدنا الهيكل الأساسي Scaffold وبنينا ودجت AppDrawerWidget مخصصاً بالكامل. يضم ترويسة المستخدم UserAccountsDrawerHeader، وروابط التنقل السريع لكافة شاشات النظام، ومؤشر الدخول لقاعدة أوفلاين SQLite، ومفتاح SwitchListTile للتحكم بالوضع الليلي مع زر الخروج الآمن.",
+      "تطبيقاً للمحاضرة الثامنة، نفذنا استهلاك خدمات الـ REST APIs بالكامل باستخدام برمجة Async/Await غير المتزامنة ومكتبة http. ونستخدم FutureBuilder للتحكم التام في دورة حياة الطلب: عرض مؤشر التحميل أثناء الجلب، والتعامل الذكي مع حالات انقطاع الشبكة، ثم بناء قائمة الأدوية فور وصول استجابة الخادم بنجاح.",
+      "وفق متطلبات المحاضرة التاسعة، أنشأنا كلاس DatabaseHelper باستخدام نمط Singleton لضمان كفاءة استهلاك الموارد. يوفر الكلاس جدول saved_medicines مع تطبيق عمليات الـ CRUD الأربع كاملة (إضافة، استرجاع، تعديل، وحذف). وربطناها بنافذة الحوار SavedMedicineDialog ليتمكن المريض من تصفح وإدارة أدويته بدون اتصال بالإنترنت إطلاقاً.",
+      "في المحاضرة العاشرة، طورنا ودجت MedicineFilterCard المخصص؛ حيث دمجنا القوائم المنسدلة DropdownButtonFormField لتحديد المحافظة، وأزرار الراديو RadioListTile لفرز الأدوية حسب السعر أو القرب الجغرافي، ومربعات الاختيار CheckboxListTile لتصفية أدوية الوصفة الطبية، ومفتاح التبديل SwitchListTile لحصر الصيدليات المفتوحة حالياً.",
+      "إضافة إلى مفردات المقرر، ابتكرنا ميزة محرك الحجز المؤقت الذكي TTL في فلاتر. بمجرد تأكيد حجز الدواء، ينطلق مؤقت Timer.periodic يحسب 30 دقيقة ثانية بثانية، مع شريط تقدم متدرج الألوان. وفي الخلفية يستمع التطبيق لحالة الحجز، فبمجرد أن يضغط الصيدلي 'تأكيد التسليم' في الويب، تلتقط شاشة فلاتر الحدث فوراً وتظهر شارة الاكتمال الخضراء.",
+      "اعتمدنا نظام تصميم واجهات طبية حديث عبر ودجت ThemeData واستخدام Material 3. قمنا ببرمجة ثيم نهاري فائق النقاء وثيم ليلي طبي مريح للعين، مع تخصيص مركزي لبطاقات Card وحقول الإدخال والأزرار وخط Cairo، مما يتيح التبديل السلس للثيم دون أي إعادة تشغيل للتطبيق.",
+      "أضفنا أيضاً واجهة متقدمة لربط أنظمة الصيدليات المحاسبية (B2B) باستخدام ودجات DefaultTabController و TabBar و TabBarView في فلاتر. تتيح للصيادلة تقديم طلبات الحصول على API Key ونسخ مسارات المزامنة، وتجسد الاستخدام الاحترافي لتبويبات فلاتر المتجاوبة.",
+      "ختاماً، تم إخضاع تطبيق فلاتر لفحص الجودة الآلي حيث حقق 0 مشاكل في flutter analyze واجتاز كافة اختبارات flutter test بنسبة 100%. وقد تم بناء وتضمين ملف PharmaConnect.apk الجاهز للتشغيل في حزمة التسليم. نشكر أستاذنا العزيز م. سليمان الشوصي على رعايته الأكاديمية للمقرر، ويسعدنا تلقي أسئلتكم وملاحظاتكم الكريمة."
+    ];
+
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const drawer = document.getElementById('speakerDrawer');
+    const drawerTitle = document.getElementById('drawerTitle');
+    const drawerText = document.getElementById('drawerText');
+
+    function showSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= slides.length) index = slides.length - 1;
+
+      slides.forEach((s, idx) => {
+        s.classList.toggle('active', idx === index);
+      });
+
+      currentSlide = index;
+      progressBar.style.width = ((index + 1) / slides.length * 100) + '%';
+      slideCounter.innerText = `الشريحة ${index + 1} من ${slides.length}`;
+
+      const speakerMeta = slides[index].getAttribute('data-speaker') || 'نص الإلقاء';
+      drawerTitle.innerText = `🎙️ نص الإلقاء (${speakerMeta})`;
+      drawerText.innerText = speakerScripts[index] || '';
+
+      document.getElementById('btnPrev').disabled = (index === 0);
+      document.getElementById('btnNext').innerText = (index === slides.length - 1) ? 'إنهاء العرض 🏁' : '⬅ التالي';
+    }
+
+    function nextSlide() {
+      if (currentSlide < slides.length - 1) {
+        showSlide(currentSlide + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        showSlide(currentSlide - 1);
+      }
+    }
+
+    function toggleSpeakerNotes() {
+      drawer.classList.toggle('open');
+      const btn = document.getElementById('btnNotes');
+      if (drawer.classList.contains('open')) {
+        btn.style.background = 'var(--primary)';
+        btn.style.borderColor = 'var(--accent)';
+      } else {
+        btn.style.background = '';
+        btn.style.borderColor = '';
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+          console.warn(`خطأ عند محاولة تفعيل الشاشة الكاملة: ${err.message}`);
+        });
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'PageDown' || e.key === ' ') {
+        nextSlide();
+      } else if (e.key === 'ArrowRight' || e.key === 'PageUp') {
+        prevSlide();
+      } else if (e.key === 'Home') {
+        showSlide(0);
+      } else if (e.key === 'End') {
+        showSlide(slides.length - 1);
+      } else if (e.key.toLowerCase() === 's') {
+        toggleSpeakerNotes();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    showSlide(0);
+  </script>
+</body>
+</html>

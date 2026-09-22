@@ -58,26 +58,32 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
     final prevStatus = _reservation.status;
     final isLocalMockCode = RegExp(r'^RES-\d+$').hasMatch(_reservation.reservationCode);
 
-    var fresh = await ApiService().getReservationDetails(_reservation.reservationCode);
+    ReservationModel? fresh;
+    try {
+      fresh = await ApiService().getReservationDetails(_reservation.reservationCode);
+    } catch (_) {}
 
-    // إذا لم يُعثر على الحجز برمز محدد، أو كان رمزاً محلياً مؤقتاً، أو ما زال قيد الانتظار:
-    // نستعلم قائمة الحجوزات الحقيقية من الخادم لمطابقتها مع الصيدلية
-    if (fresh == null || isLocalMockCode || fresh.status == 'pending') {
-      final myReservations = await ApiService().getMyReservations();
-      for (final r in myReservations) {
-        final matchesPharmacy = (r.pharmacy.id == _reservation.pharmacy.id) ||
-            (r.pharmacy.name.trim() == _reservation.pharmacy.name.trim());
-        if (matchesPharmacy) {
-          // نفضل الحجز المكتمل أو الحجز الحقيقي بالخادم
-          if (r.status == 'completed' || isLocalMockCode || r.reservationCode != _reservation.reservationCode) {
+    // فقط إذا كان الرمز محلياً مؤقتاً (Mock) وفشل الاستعلام المباشر، نبحث في قائمة الحجوزات عن الحجز الحقيقي المقابل
+    if (fresh == null && isLocalMockCode) {
+      try {
+        final myReservations = await ApiService().getMyReservations();
+        for (final r in myReservations) {
+          final matchesPharmacy = (r.pharmacy.id == _reservation.pharmacy.id) ||
+              (r.pharmacy.name.trim() == _reservation.pharmacy.name.trim());
+          if (matchesPharmacy && r.createdAt != null && DateTime.now().difference(r.createdAt!).inMinutes < 10) {
             fresh = r;
             break;
           }
         }
-      }
+      } catch (_) {}
     }
 
     if (fresh != null && mounted) {
+      // حماية صارمة ومطلقة: رمز الحجز ثابت تماماً للتذكرة الحالية ولا يتغير أبداً
+      if (fresh.reservationCode != _reservation.reservationCode) {
+        return;
+      }
+
       final becameCompleted = (prevStatus != 'completed') && (fresh.status == 'completed');
 
       setState(() {
@@ -244,9 +250,10 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 16.0),
-        child: Column(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 16.0),
+          child: Column(
           children: [
             // ==================== بطاقة التذكرة الطبية (Boarding Pass) ====================
             Container(
@@ -276,34 +283,40 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 10,
-                              height: 10,
-                              decoration: BoxDecoration(
-                                color: statusColor,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: statusColor.withAlpha(150),
-                                    blurRadius: 6,
-                                    spreadRadius: 2,
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  color: statusColor,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: statusColor.withAlpha(150),
+                                      blurRadius: 6,
+                                      spreadRadius: 2,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  statusBadgeTitle,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: statusColor,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              statusBadgeTitle,
-                              style: TextStyle(
-                                color: statusColor,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Icon(statusIcon, color: statusColor, size: 20),
                       ],
                     ),
@@ -418,7 +431,7 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
                         // --- مؤقت المهلة الزمنية المتبقية (TTL Countdown Pill) ---
                         if (!isCompleted && !isCancelled)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                             decoration: BoxDecoration(
                               color: isExpired
                                   ? (isDark ? const Color(0xFF450A0A) : const Color(0xFFFEE2E2))
@@ -435,20 +448,22 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
                               children: [
                                 Icon(
                                   isExpired ? Icons.timer_off_rounded : Icons.alarm_rounded,
-                                  size: 20,
+                                  size: 18,
                                   color: isExpired
                                       ? PharmaTheme.statusDanger
                                       : (isDark ? PharmaTheme.darkNeonGreen : PharmaTheme.primaryGreenDark),
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
-                                  isExpired ? 'انتهت المهلة الزمنية' : 'المتبقي: ${_formatTime(_remainingSeconds)} دقيقة',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 16,
-                                    color: isExpired
-                                        ? PharmaTheme.statusDanger
-                                        : (isDark ? PharmaTheme.darkNeonGreen : PharmaTheme.primaryGreenDark),
+                                Flexible(
+                                  child: Text(
+                                    isExpired ? 'انتهت المهلة الزمنية' : 'المتبقي: ${_formatTime(_remainingSeconds)} دقيقة',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 14,
+                                      color: isExpired
+                                          ? PharmaTheme.statusDanger
+                                          : (isDark ? PharmaTheme.darkNeonGreen : PharmaTheme.primaryGreenDark),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -456,7 +471,7 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
                           ),
                         if (isCompleted)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                             decoration: BoxDecoration(
                               color: isDark ? const Color(0xFF064E3B).withAlpha(160) : const Color(0xFFD1FAE5),
                               borderRadius: BorderRadius.circular(30),
@@ -467,19 +482,24 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
                                   Icons.check_circle_rounded,
-                                  size: 22,
+                                  size: 19,
                                   color: isDark ? PharmaTheme.darkNeonGreen : const Color(0xFF059669),
                                 ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'تم استلام الدواء بنجاح والمحاسبة ✓',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 15,
-                                    color: isDark ? PharmaTheme.darkNeonGreen : const Color(0xFF065F46),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    'تم استلام الدواء بنجاح ✓',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 13.5,
+                                      color: isDark ? PharmaTheme.darkNeonGreen : const Color(0xFF065F46),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -609,12 +629,16 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'المبلغ الإجمالي للاستلام:',
-                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: textMainColor),
+                            Flexible(
+                              child: Text(
+                                'المبلغ الإجمالي للاستلام:',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textMainColor),
+                              ),
                             ),
+                            const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                               decoration: BoxDecoration(
                                 color: (isDark ? PharmaTheme.darkNeonGreen : PharmaTheme.primaryGreen).withAlpha(20),
                                 borderRadius: BorderRadius.circular(12),
@@ -625,7 +649,7 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
                               child: Text(
                                 '${_reservation.totalAmount.toStringAsFixed(0)} ريال',
                                 style: TextStyle(
-                                  fontSize: 18,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w900,
                                   color: isDark ? PharmaTheme.darkNeonGreen : PharmaTheme.primaryGreenDark,
                                 ),
@@ -665,7 +689,8 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildCornerTarget(bool isDark, bool isTop, bool isRight) {

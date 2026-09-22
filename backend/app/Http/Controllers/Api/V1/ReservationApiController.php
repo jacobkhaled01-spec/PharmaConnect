@@ -10,6 +10,7 @@ use App\Services\ReservationService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class ReservationApiController extends Controller
 {
@@ -31,7 +32,7 @@ class ReservationApiController extends Controller
         }
 
         if ($bearerToken = $request->bearerToken()) {
-            $accessToken = \Laravel\Sanctum\PersonalAccessToken::findToken($bearerToken);
+            $accessToken = PersonalAccessToken::findToken($bearerToken);
             if ($accessToken && $accessToken->tokenable instanceof User) {
                 return $accessToken->tokenable;
             }

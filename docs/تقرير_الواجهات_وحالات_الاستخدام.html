@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقرير الهندسي المصور الشامل لواجهات وحالات استخدام نظام PharmaConnect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0D9488;
+            --primary-dark: #065F46;
+            --primary-light: #10B981;
+            --mint-bg: #F0FDF4;
+            --mint-badge: #D1FAE5;
+            --text-main: #0F172A;
+            --text-muted: #475569;
+            --border-color: #CBD5E1;
+            --card-bg: #FFFFFF;
+            --danger: #DC2626;
+            --warning: #D97706;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', 'Amiri', Tahoma, sans-serif;
+            color: var(--text-main);
+            background-color: #FFFFFF;
+            line-height: 1.7;
+            font-size: 12.5pt;
+        }
+
+        @page {
+            size: A4;
+            margin: 16mm 14mm 18mm 14mm;
+            @top-right {
+                content: "مشروع فارما-كونكت (PharmaConnect)";
+                font-family: 'Cairo';
+                font-size: 8.5pt;
+                color: #065F46;
+                font-weight: bold;
+            }
+            @top-left {
+                content: "التوثيق المصور الكامل للواجهات وحالات الاستخدام";
+                font-family: 'Cairo';
+                font-size: 8.5pt;
+                color: #64748B;
+            }
+            @bottom-center {
+                content: counter(page);
+                font-family: 'Cairo';
+                font-size: 9.5pt;
+                font-weight: bold;
+                color: #0F172A;
+            }
+        }
+
+        @page:first {
+            margin: 12mm 12mm 12mm 12mm;
+            @top-right { content: none; }
+            @top-left { content: none; }
+            @bottom-center { content: none; }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            .no-break {
+                page-break-inside: avoid;
+            }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 5px 15px;
+        }
+
+        /* --- صفحة الغلاف الأكاديمية الرسمية فائقة التنسيق --- */
+        .cover-page {
+            box-sizing: border-box;
+            width: 100%;
+            height: 258mm;
+            max-height: 258mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            border: 3px double #065F46;
+            padding: 32px 36px 24px 36px;
+            background: #FFFFFF;
+            page-break-after: always;
+            margin: 0 auto;
+        }
+
+        .univ-header-block {
+            width: 100%;
+            text-align: center;
+        }
+
+        .univ-state {
+            font-size: 13pt;
+            font-weight: 700;
+            color: #0F172A;
+            line-height: 1.5;
+        }
+
+        .univ-ministry {
+            font-size: 12pt;
+            font-weight: 600;
+            color: #334155;
+            line-height: 1.5;
+        }
+
+        .univ-name {
+            font-size: 15pt;
+            font-weight: 800;
+            color: #065F46;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .univ-faculty {
+            font-size: 13.5pt;
+            font-weight: 700;
+            color: #065F46;
+            line-height: 1.4;
+        }
+
+        .univ-dept {
+            font-size: 12.5pt;
+            font-weight: 700;
+            color: #1E293B;
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        .cover-divider {
+            width: 80%;
+            height: 1.5px;
+            background: #065F46;
+            margin: 16px auto;
+        }
+
+        .cover-center-block {
+            width: 100%;
+            margin: auto 0;
+            padding: 10px 0;
+        }
+
+        .project-title {
+            font-size: 26pt;
+            font-weight: 900;
+            color: #065F46;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .project-subtitle {
+            font-size: 13.5pt;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        
+        .report-simple-title {
+            font-size: 26pt;
+            font-weight: 900;
+            color: #065F46;
+            margin: 22px 0 16px 0;
+            letter-spacing: 2px;
+        }
+
+        .report-academic-title {
+            font-size: 14pt;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+
+        .report-academic-sub {
+            font-size: 11pt;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .course-academic-title {
+            font-size: 13pt;
+            font-weight: 800;
+            color: #065F46;
+            margin-top: 4px;
+        }
+
+        .meta-container {
+            width: 100%;
+        }
+
+        .meta-grid {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            border-top: 1.5px solid #CBD5E1;
+            padding-top: 16px;
+            margin-bottom: 14px;
+            direction: rtl;
+        }
+
+        .meta-col {
+            flex: 1;
+            text-align: right;
+            padding: 0 10px;
+        }
+
+        .meta-col.meta-left {
+            border-right: 1px solid #E2E8F0;
+            padding-right: 20px;
+        }
+
+        .meta-title {
+            font-size: 12pt;
+            font-weight: 800;
+            color: #065F46;
+            margin-bottom: 8px;
+            padding-bottom: 2px;
+            border-bottom: 2px solid #065F46;
+            display: inline-block;
+        }
+
+        .meta-item {
+            font-size: 11pt;
+            font-weight: 700;
+            color: #0F172A;
+            line-height: 1.8;
+        }
+
+        .meta-desc {
+            font-size: 10pt;
+            color: #64748B;
+            font-weight: 600;
+            line-height: 1.6;
+            margin-top: 3px;
+        }
+
+        .cover-footer {
+            font-size: 10pt;
+            color: #64748B;
+            font-weight: 700;
+            border-top: 1px solid #E2E8F0;
+            width: 100%;
+            padding-top: 10px;
+            text-align: center;
+        }
+
+
+
+        /* --- العناوين والفصول --- */
+        h1.chapter-title {
+            font-size: 18pt;
+            color: var(--primary-dark);
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 6px;
+            margin-top: 25px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2.section-title {
+            font-size: 14.5pt;
+            color: var(--primary);
+            margin-top: 20px;
+            margin-bottom: 10px;
+            border-right: 4px solid var(--primary);
+            padding-right: 10px;
+        }
+
+        p {
+            margin-bottom: 10px;
+            text-align: justify;
+        }
+
+        /* --- صناديق التوضيح المميزة --- */
+        .callout {
+            background-color: #F8FAFC;
+            border-right: 4px solid var(--primary);
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 14px 0;
+            font-size: 11.5pt;
+        }
+
+        .callout-success {
+            background-color: var(--mint-bg);
+            border-right-color: var(--primary-light);
+        }
+
+        .callout-title {
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+            font-size: 12pt;
+        }
+
+        /* --- بطاقة توثيق الواجهة المصورة (UI Interface Card) --- */
+        .ui-card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: #FFFFFF;
+            padding: 16px 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+            page-break-inside: avoid;
+        }
+
+        .ui-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .ui-card-title {
+            font-size: 13.5pt;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        
+
+        .ui-file-path {
+            font-family: 'JetBrains Mono', monospace;
+            direction: ltr;
+            display: inline-block;
+            background: #F1F5F9;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 9.5pt;
+            color: #0F172A;
+            margin-bottom: 8px;
+        }
+
+        /* --- إطار عرض صور الواجهات (Image Container) --- */
+        .ui-image-container {
+            text-align: center;
+            margin: 12px 0 16px 0;
+            padding: 12px;
+            background: #F8FAFC;
+            border-radius: 10px;
+            border: 1px solid #E2E8F0;
+        }
+
+        .ui-image-mobile {
+            max-width: 58%;
+            max-height: 470px;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+            border: 1.5px solid #CBD5E1;
+        }
+
+        .ui-image-web {
+            max-width: 95%;
+            max-height: 380px;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+            border: 1.5px solid #CBD5E1;
+        }
+
+        .ui-image-caption {
+            font-size: 10pt;
+            color: var(--primary-dark);
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        /* --- بطاقة حالة الاستخدام (Use Case Card) --- */
+        .use-case-card {
+            border: 1.5px solid var(--primary);
+            border-radius: 12px;
+            margin: 16px 0;
+            overflow: hidden;
+            page-break-inside: avoid;
+        }
+
+        .use-case-header {
+            background: linear-gradient(90deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: white;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 11.5pt;
+        }
+
+        .use-case-body {
+            padding: 12px 16px;
+            background-color: #FFFFFF;
+            font-size: 10.5pt;
+        }
+
+        .use-case-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background-color: #F8FAFC;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #E2E8F0;
+        }
+
+        .flow-step {
+            margin-bottom: 5px;
+            padding-right: 4px;
+        }
+
+        .flow-step strong {
+            color: var(--primary-dark);
+        }
+
+        /* --- الجداول الأكاديمية --- */
+        table.academic-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 10pt;
+            page-break-inside: avoid;
+        }
+
+        table.academic-table th {
+            background-color: var(--primary-dark);
+            color: white;
+            font-weight: 700;
+            padding: 8px 10px;
+            text-align: right;
+            border: 1px solid var(--primary-dark);
+        }
+
+        table.academic-table td {
+            padding: 7px 10px;
+            border: 1px solid #E2E8F0;
+            vertical-align: middle;
+        }
+
+        table.academic-table tr:nth-child(even) {
+            background-color: #F8FAFC;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+        <!-- ==================== صفحة الغلاف ==================== -->
+    <div class="cover-page">
+        <div class="univ-header-block">
+            <div class="univ-state">الجمهورية اليمنية</div>
+            <div class="univ-ministry">وزارة التعليم العالي والبحث العلمي</div>
+            <div class="univ-name">جامعة إب</div>
+            <div class="univ-faculty">كلية الحاسبات والعلوم التطبيقية</div>
+            <div class="univ-dept">قسم علوم الحاسوب وتقنية المعلومات</div>
+            <div class="cover-divider"></div>
+        </div>
+
+        <div class="cover-center-block">
+            <div class="project-title">مشروع فارما-كونكت (PharmaConnect)</div>
+            <div class="project-subtitle">نظام تتبع وفرة الأدوية وإدارة المخزون متعدد الصيدليات</div>
+            
+            <div class="report-simple-title">تقرير</div>
+            
+            <div class="course-academic-title">مشروع مقرر: فلاتر (الجانب العملي)</div>
+        </div>
+
+        <div class="meta-container">
+            <div class="meta-grid">
+                <div class="meta-col">
+                    <div class="meta-title">إعداد الفريق الطلابي:</div>
+                    <div class="meta-item">يعقوب المهاجري</div>
+                    <div class="meta-item">سليمان العربي</div>
+                    <div class="meta-item">مالك جبران</div>
+                </div>
+                <div class="meta-col meta-left">
+                    <div class="meta-title">إشراف أستاذ المقرر:</div>
+                    <div class="meta-item">م. سليمان الشوصي</div>
+                </div>
+            </div>
+
+            <div class="cover-footer">
+                العام الجامعي: 2025 / 2026 م
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== الفصل الأول ==================== -->
+    <div class="page-break"></div>
+    <h1 class="chapter-title"><span>1</span> المقدمة والمعمارية العامة للواجهات</h1>
+
+    <h2 class="section-title">1.1 الرؤية الهندسية للنظام</h2>
+    <p>
+        يُعد نظام <strong>فارما-كونكت (PharmaConnect)</strong> حلاً برمجياً متقدماً بنمط <strong>خادم وعميل (Client-Server Architecture)</strong>، أُنشئ بهدف حل معضلة البحث الشاق عن الأدوية الحيوية والشحيحة في الصيدليات. يربط النظام في الوقت الفعلي بين المريض والجهة المزودة للدواء (الصيدليات) عبر بنية موزعة ثلاثية الطبقات (3-Tier Distributed Architecture).
+    </p>
+
+    <div class="callout callout-success">
+        <div class="callout-title">المنهجية المتبعة في التوثيق المصور:</div>
+        تم إدراج لقطات الشاشات الحقيقية (Real UI Screenshots) الملتقطة مباشرة من التطبيق قيد التشغيل وبوابة الويب الحية، لربط كل عنصر مرئي بالقاعدة البرمجية، ومسار الـ API، وحالة الاستخدام المرتبطة به.
+    </div>
+
+    <!-- ==================== الفصل الثاني ==================== -->
+    <div class="page-break"></div>
+    <h1 class="chapter-title"><span>2</span> التوثيق المصور الكامل لواجهات عميل فلاتر (Flutter Client)</h1>
+
+    <!-- 1. تسجيل الدخول -->
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 1: واجهة تسجيل الدخول الرسمية (Login Screen)</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/presentation/screens/login_screen.dart</div>
+        <p><strong>الشرح الهندسي:</strong> تتيح للمريض تسجيل الدخول عبر البريد الإلكتروني وكلمة المرور المشفرة وإصدار توكن الوصول الرقمي (Sanctum Bearer Token). توفر زراً لتجربة الحساب السريع (حساب المريض التجريبي)، وخيار المتابعة كزائر دون تسجيل، ومفتاح تبديل الوضع الليلي في الزاوية العلوية.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_01_login.png" alt="واجهة تسجيل الدخول" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (1): واجهة تسجيل الدخول في تطبيق Flutter توضح حقول البريد وكلمة المرور وتجربة الحساب السريع والوضع الليلي</div>
+        </div>
+    </div>
+
+    <!-- 2. إنشاء حساب جديد -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 2: واجهة تسجيل مريض جديد (Register Screen)</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/presentation/screens/register_screen.dart</div>
+        <p><strong>الشرح الهندسي:</strong> تمكّن المرضى الجدد من الانضمام للمنظومة عبر تسجيل الاسم الكامل، ورقم الهاتف المحمول للتواصل، والبريد الإلكتروني، وكلمة المرور، مع التحقق المباشر من صحة المدخلات قبل إرسال طلب <code>POST /api/v1/auth/register</code>.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_02_register.png" alt="واجهة إنشاء حساب جديد" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (2): نموذج تسجيل مريض جديد متضمناً التحقق من الاسم والهاتف والبريد وكلمة المرور</div>
+        </div>
+    </div>
+
+    <!-- 3. الشاشة الرئيسية والأدوية الشائعة -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 3: الشاشة الرئيسية واستكشاف الأدوية الأكثر طلباً</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/main.dart (HomeScreen)</div>
+        <p><strong>الشرح الهندسي:</strong> الشاشة الرئيسية عند فتح التطبيق، وتتضمن ترويسة مرحباً بالمريض، وشريط البحث الفوري "ابحث عن دوائك الآن"، وتصنيفات الأدوية العلاجية، وبطاقات الأدوية الأكثر بحثاً بالصيدليات (مثل Panadol Extra, Augmentin, Brufen, Norvasc, Paracetamol, Amoxicillin).</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_03_home_popular.png" alt="الشاشة الرئيسية والأدوية الشائعة" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (3): الشاشة الرئيسية لتطبيق Flutter توضح شريط البحث، التصنيفات، وقائمة الأدوية الأكثر طلباً بالصيدليات</div>
+        </div>
+    </div>
+
+    <!-- 4. نتائج البحث وعرض كروت الأدوية والأسعار والمسافة -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 4: نتائج البحث الفوري وعرض كروت الأدوية (Search Results)</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/presentation/widgets/medicine_card_widget.dart</div>
+        <p><strong>الشرح الهندسي:</strong> تظهر نتائج البحث فور كتابة اسم الدواء (مثل Panadol Extra)، وتستعرض اسم الصيدلية المتوفرة (صيدلية الأمل الحديثة)، والمسافة الجغرافية الدقيقة (0 متر أو بالكيلومتر)، والكمية المتوفرة (19 علبة)، والسعر المعتمد (1100 ر.ي)، مع زر الحفظ في المفضلة.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_04_search_results.png" alt="نتائج البحث وعرض كروت الأدوية" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (4): كارت الدواء التفاعلي يوضح السعر بالريال، الكمية المتاحة، اسم الصيدلية، ومسافتها الجغرافية بالأقمار الصناعية</div>
+        </div>
+    </div>
+
+    <!-- 5. الوضع الليلي Dark Mode -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 5: الشاشة الرئيسية في الوضع الليلي عالي التباين (Dark Mode UI)</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/core/theme/app_theme.dart</div>
+        <p><strong>الشرح الهندسي:</strong> تطبيق كامل للوضع الليلي عالي التباين المتوافق مع شاشات AMOLED لتوفير الطاقة وحماية العين، مع إبراز درجات الأخضر الزمردي والنيون الطبي على خلفية كحلية داكنة (Deep Slate #0F172A).</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_05_dark_mode.png" alt="الوضع الليلي في التطبيق" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (5): استعراض نتائج البحث والبطاقات في الوضع الليلي عالي التباين (Dark Mode) وفق معايير الوصولية الرقمية</div>
+        </div>
+    </div>
+
+    <!-- 6. لوحة التصفية والفرز الذكية - المحاضرة 10 -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 6: لوحة التصفية والفرز الذكية (تطبيق عملي للمحاضرة 10)</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/presentation/widgets/medicine_filter_card.dart</div>
+        <p><strong>الشرح الهندسي:</strong> تطبيق شامل لمفردات المحاضرة 10 يجمع بين: القائمة المنسدلة (<code>DropdownButton</code>) للتصنيف الدوائي، ومربعات الاختيار (<code>CheckboxListTile</code>) للأدوية المتوفرة والصيدليات العاملة 24 ساعة، ومفتاح التبديل (<code>SwitchListTile</code>) للبحث الجغرافي الفوري، وأزرار الاختيار الأحادي (<code>RadioListTile</code>) للفرز حسب الأقرب جغرافياً أو الأقل سعراً أو الأكثر وفرة بالمخزون.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_06_filter_card.png" alt="لوحة التصفية والفرز" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (6): بطاقة التصفية المتقدمة متضمنة القوائم المنسدلة، والـ Checkboxes، ومفتاح الـ Switch، وأزرار الـ Radio</div>
+        </div>
+    </div>
+
+    <!-- 7. تفاصيل الدواء واختيار الصيدلية مع الخريطة الملاحية -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 7: تفاصيل الدواء واختيار الصيدلية مع الخريطة الملاحية الحية</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/presentation/screens/medicine_details_screen.dart</div>
+        <p><strong>الشرح الهندسي:</strong> تعرض التركيب العلمي (Paracetamol + Caffeine)، والشكل الصيدلاني (500mg أقراص)، والشركة المصنعة (GSK)، والتصنيف الطبي، مع الصيدلية المحددة وخريطة ملاحية تفاعلية ترسم مسار السيارة (60 دقيقة) ومسار المشي (180 دقيقة) والمسافة الإجمالية بدقة.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_07_medicine_details.png" alt="تفاصيل الدواء والخريطة الملاحية" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (7): شاشة تفاصيل الدواء الدقيقة مع بطاقة الصيدلية والخريطة الملاحية وتقديرات الوقت بالسيارة وسيراً على الأقدام</div>
+        </div>
+    </div>
+
+    <!-- 8. تأكيد وحجز الدواء المباشر -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 8: شاشة تأكيد وحجز الدواء المباشر وتحديد الكمية وبيانات المستلم</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/presentation/screens/medicine_details_screen.dart</div>
+        <p><strong>الشرح الهندسي:</strong> تتيح للمريض زيادة وإنقاص عدد العبوات المطلوبة، واحتساب الإجمالي اللحظي (1100 ريال)، وعرض اسم المستلم المعتمد ورقم هاتفه للتواصل، وزر "فتح الملاحة والتوجيه الحي Google Maps"، وزر "حجز مؤكد الآن (1100 ريال)".</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_08_reservation_confirm.png" alt="تأكيد وحجز الدواء" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (8): واجهة تأكيد الحجز وإدخال بيانات المستلم وتحديد الكميات مع خيار التوجيه الملاحي المباشر</div>
+        </div>
+    </div>
+
+    <!-- 9. تذكرة الحجز الطبية الرقمية المؤكدة (Boarding Pass) -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 9: تذكرة الحجز الطبية الرقمية المؤكدة (Boarding Pass) ومؤقت الـ TTL</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/presentation/screens/reservation_pass_screen.dart</div>
+        <p><strong>الشرح الهندسي:</strong> تصدر تذكرة صعود طبية مؤكدة تحتوي على رمز الـ QR الطبي، وكود الحجز الموحد الثابت (مثال: <code>RES-M2ASPO</code>) مع زر النسخ السريع، ومؤقت المهلة التنازلي الحي (المتبقي: 29:58 دقيقة)، وبطاقة صيدلية الأمل مع زر الاتصال الهاتفي المباشر، وتفاصيل الصنف والمبلغ الإجمالي للاستلام.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_09_boarding_pass.png" alt="تذكرة الحجز الطبية" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (9): تذكرة الحجز الطبية الذكية المؤكدة تظهر كود الحجز الثابت، رمز QR، عداد الـ TTL، ورقم الاتصال بالصيدلية</div>
+        </div>
+    </div>
+
+    <!-- 10. حجوزاتي وطلباتي -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 10: شاشة حجوزاتي وطلباتي ومتابعة الحالات السابقة والنشطة</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/presentation/screens/my_reservations_screen.dart</div>
+        <p><strong>الشرح الهندسي:</strong> أرشيف متكامل لكافة طلبات المريض مع شارات ملونة توضح الحالات (تم الاستلام بنجاح، نشط، منتهي، ملغي)، وأكواد الحجوزات السابقة (RES-18AVO1, RES-VKPGKO, RES-GZQMPW)، وأزرار "عرض التذكرة والباركود" لكل حجز.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_10_my_reservations.png" alt="سجل الحجوزات والطلبات" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (10): شاشة حجوزاتي وطلباتي تظهر تاريخ الطلبات، المبالغ، وشارات حالة كل حجز بدقة متناهية</div>
+        </div>
+    </div>
+
+    <!-- 11. إضافة دواء للخزانة الشخصية بدون إنترنت - المحاضرة 9 -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 11: نافذة إضافة دواء للخزانة الشخصية بدون إنترنت (المحاضرة 9)</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/presentation/widgets/saved_medicine_dialog.dart</div>
+        <p><strong>الشرح الهندسي:</strong> حوار مخصص لإضافة أدوية المريض المفضلة محلياً في قاعدة بيانات SQLite بالهاتف: إدخال اسم الدواء، الجرعة ومواعيد التناول (مثل: حبة بعد الأكل، مرتين يومياً، قبل النوم، عند اللزوم)، التصنيف الطبي، والملاحظات الخاصة.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_11_sqlite_add_dialog.png" alt="حوار إضافة دواء في SQLite" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (11): نافذة إضافة دواء جديد لخزانة الهاتف المحلية المنفذة عبر كلاس DatabaseHelper وحزمة sqflite</div>
+        </div>
+    </div>
+
+    <!-- 12. خزانة أدويتي وقاعدة البيانات المحلية - المحاضرة 9 -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 12: شاشة خزانة أدويتي ومفضلتي وإدارة الـ CRUD في SQLite</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/presentation/screens/saved_medicines_screen.dart</div>
+        <p><strong>الشرح الهندسي:</strong> تطبيق كامل لاستعلامات الـ CRUD في قاعدة البيانات المحلية: إنشاء، قراءة، تعديل، وحذف الأدوية دون اتصال (علامة أوفلاين)، مع دعم البحث المحلي الفوري في جدول الأدوية المحفوظة.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_12_sqlite_saved_medicines.png" alt="خزانة أدويتي في SQLite" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (12): بطاقة الدواء المحفوظ محلياً في ذاكرة الهاتف ويظهر مؤشر حالة العمل دون اتصال (Offline) وأزرار التعديل والحذف وإشعار النجاح</div>
+        </div>
+    </div>
+
+    <!-- 13. القائمة الجانبية للتطبيق - المحاضرة 7 -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 13: القائمة الجانبية للتطبيق والتنقل السريع (تطبيق المحاضرة 7)</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/presentation/widgets/app_drawer_widget.dart</div>
+        <p><strong>الشرح الهندسي:</strong> تطبيق معايير الـ Drawer: ترويسة المستخدم المعتمد خالد علي، حالة التوثيق (حساب موثق)، عدد الحجوزات النشطة (1)، عدد صيدليات المنظومة (45)، وروابط التنقل السريع لكافة أقسام التطبيق، ومفتاح تبديل الوضع الليلي، وزر تسجيل الخروج.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_13_app_drawer.png" alt="القائمة الجانبية للتطبيق" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (13): القائمة الجانبية الأنيقة للتطبيق المتوافقة مع أندرويد وتتضمن ترويسة الحساب وعناصر التنقل السريع</div>
+        </div>
+    </div>
+
+    <!-- 14. الملف الشخصي وإعدادات الحساب -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 14: شاشة الملف الشخصي وإعدادات الحساب والمهلة الزمنية</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/presentation/screens/profile_screen.dart</div>
+        <p><strong>الشرح الهندسي:</strong> بطاقة الملف الشخصي للمريض، والبريد ورقم الهاتف المعتمد، وزر تعديل البيانات الشخصية، وإعدادات المظهر الليلي، والمدينة والنطاق الجغرافي (صنعاء)، وصلاحية الحجز الافتراضية (30 دقيقة)، وإشعارات توفر الدواء.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_14_profile_settings.png" alt="الملف الشخصي وإعدادات الحساب" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (14): شاشة الملف الشخصي وتعديل البيانات وإعدادات النطاق الجغرافي وصلاحية مهلة الحجز الممنوحة</div>
+        </div>
+    </div>
+
+    <!-- 15. بوابة ربط الصيدليات وطلب مفتاح API -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 15: بوابة ربط الصيدليات ونموذج طلب مفتاح واجهة برمجة التطبيقات (B2B API Key Onboarding)</span>
+            </div>
+        <div class="ui-file-path">frontend/lib/presentation/screens/pharmacy_api_screen.dart</div>
+        <p><strong>الشرح الهندسي:</strong> واجهة متقدمة في تطبيق فلاتر تتيح لملاك ومديري الصيدليات ومطوري أنظمة نقاط البيع (POS) والمخازن التقديم لربط أنظمتهم آلياً مع شبكة PharmaConnect. تتضمن تبويبات مخصصة (طلب ربط، التوثيق البرمجي، نقاط الاتصال Endpoints)، وبطاقة توضح مزايا المزامنة الفورية، وأمان بروتوكول OAuth2، وإدارة المخزون، ونموذج إدخال متكامل لبيانات الصيدلية: الاسم الرسمي، رقم الترخيص الصيدلاني، البريد الإلكتروني، رقم هاتف التقني المسؤول، ونظام المخزون المستخدم.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/screen_15_pharmacy_b2b_api.png" alt="بوابة ربط الصيدليات وطلب مفتاح API" class="ui-image-mobile">
+            <div class="ui-image-caption">الشكل (15): واجهة ربط الصيدلية بنظام PharmaConnect ونموذج طلب مفتاح الربط البرمجي B2B REST API</div>
+        </div>
+    </div>
+
+    <!-- ==================== الفصل الثالث ==================== -->
+    <div class="page-break"></div>
+    <h1 class="chapter-title"><span>3</span> التوثيق المصور لواجهات بوابة الويب (Laravel Blade Portal)</h1>
+
+    <!-- 16. بوابة دخول الويب -->
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 16: بوابة تسجيل الدخول الرسمية للصيدليات والإدارة المعتمدة (/login)</span>
+            </div>
+        <div class="ui-file-path">backend/resources/views/auth/login.blade.php</div>
+        <p><strong>الشرح الهندسي:</strong> واجهة الويب الرسمية للمصادقة وتأمين جلسات العمل بالصيدليات مع حماية متكاملة من هجمات تزوير الطلبات (CSRF Protection). توفر تصميماً طبياً أنيقاً مع بطاقة الحسابات التجريبية المهيأة مسبقاً (مشرف النظام العام <code>admin@pharmaconnect.ye</code>، صيدلية الشفاء <code>shifa@pharmaconnect.ye</code>، صيدلية الأمل <code>amal@pharmaconnect.ye</code>)، مع التوجيه التلقائي للمستخدم حسب صلاحياته فور تسجيل الدخول.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/web_01_login.png" alt="بوابة تسجيل الدخول الرسمية للويب" class="ui-image-web">
+            <div class="ui-image-caption">الشكل (16): واجهة تسجيل الدخول الآمنة لبوابة ويب الصيدليات والإدارة المركزية بالخادم توضح حقول الدخول والحسابات المعتمدة</div>
+        </div>
+    </div>
+
+    <!-- 17. لوحة التحكم والإدارة المركزية -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 17: لوحة التحكم والإدارة المركزية لنظام PharmaConnect وواجهة الربط B2B REST API</span>
+            </div>
+        <div class="ui-file-path">backend/resources/views/admin/dashboard.blade.php</div>
+        <p><strong>الشرح الهندسي:</strong> لوحة المراقبة الشاملة لشبكة الصيدليات وتطبيق المريض على مستوى الخادم المركزي؛ تستعرض بطاقات المؤشرات اللحظية: إجمالي الصيدليات المفعلة (2)، المرضى المسجلين عبر تطبيق الهاتف (5)، الأصناف الدوائية بالفهرس العام (4)، وإجمالي الحجوزات اللحظية (12 حجزاً: 9 مكتملة | 3 قيد الانتظار). كما تتضمن واجهة توثيق الربط البرمجي (B2B REST API) مثل مسار المزامنة العام <code>POST /api/v1/partner/inventory/sync</code> ومزامنة المخزون بالجملة وتحديث الكاشير وسحب الحجوزات.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/web_02_admin_dashboard.png" alt="لوحة التحكم والإدارة المركزية" class="ui-image-web">
+            <div class="ui-image-caption">الشكل (17): لوحة التحكم المركزية للمشرف العام تستعرض المؤشرات الإحصائية العامة وواجهات الربط البرمجي B2B REST API للصيدليات</div>
+        </div>
+    </div>
+
+    <!-- 18. إدارة المخزون وتحديث الأسعار -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 18: لوحة إدارة المخزون وتحديث الأسعار وقائمة الأدوية (/pharmacy/inventory)</span>
+            </div>
+        <div class="ui-file-path">backend/resources/views/pharmacy/inventory.blade.php</div>
+        <p><strong>الشرح الهندسي:</strong> الشاشة التشغيلية اليومية للصيدلي لإدارة المخزون؛ تستعرض إحصائيات سريعة (إجمالي الأصناف: 3، أصناف متوفرة: 2، أصناف قاربت على النفاذ: 1، حجوزات جارية: 0). وتحتوي على شريط بحث فوري وزر إضافة صنف جديد للمخزون، وجدول تفاعلي لتعديل الكميات المتاحة وتحديث أسعار البيع بالريال اليمني (مثل: Panadol Extra بسعر 1200 ريال، و Augmentin بسعر 4500 ريال مع تنبيه اشتراط الوصفة الطبية) مع أزرار حفظ التعديل الفورية.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/web_03_inventory_management.png" alt="لوحة إدارة وتحديث المخزون الدوائي" class="ui-image-web">
+            <div class="ui-image-caption">الشكل (18): شاشة إدارة المخزون الدوائي بالصيدلية تظهر مؤشرات الوفرة وجدول تعديل الأسعار والكميات المباشر</div>
+        </div>
+    </div>
+
+    <!-- 19. لوحة طلبات الحجز المؤقت الواردة -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 19: لوحة طلبات الحجز المؤقت الواردة بالصيدلية مع مؤقت الـ TTL وزر تأكيد التسليم</span>
+            </div>
+        <div class="ui-file-path">backend/resources/views/pharmacy/reservations.blade.php</div>
+        <p><strong>الشرح الهندسي:</strong> شاشة الاستقبال الفوري لطلبات الحجز المرسلة من تطبيق المريض بالهاتف. تدعم المزامنة الحية اللحظية مع ميزة التبديل والتصفية بين الصيدليات. تبرز الحجز النشط المعلق (كود: <code>RES-4S8ZNC</code> للمريض الزائر على عقار Norvasc بمبلغ 1,000 ريال) مع مؤقت المهلة التنازلي الحي (متبقي 29 دقيقة) وحالة "قيد الانتظار"، مع إبراز الزر الأخضر التفاعلي <code>[✓ تأكيد التسليم]</code>، وتاريخ الحجوزات السابقة المكتملة.</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/web_04_reservations_pending.png" alt="لوحة طلبات الحجز المؤقت الواردة" class="ui-image-web">
+            <div class="ui-image-caption">الشكل (19): لوحة استقبال طلبات الحجز المؤقت الواردة تظهر العداد التنازلي الحي (TTL)، بيانات المريض، وزر تأكيد التسليم</div>
+        </div>
+    </div>
+
+    <!-- 20. تأكيد تسليم وصرف الدواء بنجاح -->
+    <div class="page-break"></div>
+    <div class="ui-card">
+        <div class="ui-card-header">
+            <span class="ui-card-title">الواجهة 20: شاشة تأكيد تسليم وصرف الدواء بنجاح للمريض والمحاسبة المالية والمخزنية</span>
+            </div>
+        <div class="ui-file-path">backend/resources/views/pharmacy/reservations.blade.php (State: Confirmed)</div>
+        <p><strong>الشرح الهندسي:</strong> توثق الواجهة لحظة إتمام المعاملة بعد قيام الصيدلي بالنقر على زر تأكيد التسليم؛ حيث يظهر إشعار النجاح الأخضر المعتمد: <code>✓ تم تأكيد تسليم الدواء للمريض بنجاح.</code>، وتتحول حالة الحجز فورياً إلى "تم التسليم والمحاسبة" بحالة (مكتمل)، ويرتفع إجمالي الحجوزات المنفذة إلى 12 حجزاً، مع الخصم النهائي للكمية من المخزون وتحرير القفل التشاؤمي (Pessimistic Lock Release).</p>
+        
+        <div class="ui-image-container">
+            <img src="screenshots/web_05_reservations_confirmed.png" alt="تأكيد تسليم وصرف الدواء بنجاح" class="ui-image-web">
+            <div class="ui-image-caption">الشكل (20): شاشة الصيدلية بعد إتمام تسليم الدواء تظهر إشعار النجاح الأخضر وتحديث حالة الطلب إلى مكتمل وتمت المحاسبة</div>
+        </div>
+    </div>
+
+    <!-- ==================== الفصل الرابع ==================== -->
+    <div class="page-break"></div>
+    <h1 class="chapter-title"><span>4</span> التوثيق التفصيلي لحالات الاستخدام الهندسية</h1>
+
+    <!-- UC-01 -->
+    <div class="use-case-card">
+        <div class="use-case-header">
+            <span>حالة الاستخدام: UC-01 — تسجيل الدخول والمصادقة وإصدار التوكن</span>
+            <span>المرجع المرئي: الشكل (1) والشكل (16)</span>
+        </div>
+        <div class="use-case-body">
+            <div class="use-case-meta">
+                <div><strong>الفاعل الأساسي:</strong> المريض (Flutter) / الصيدلي (Web)</div>
+                <div><strong>نوع البروتوكول:</strong> RESTful API / Session Auth</div>
+                <div><strong>الشرط المسبق:</strong> وجود حساب مسجل مسبقاً</div>
+                <div><strong>النتيجة:</strong> إصدار توكن Sanctum أو جلسة ويب آمنة</div>
+            </div>
+            <p><strong>خطوات التدفق الأساسي:</strong></p>
+            <div class="flow-step">1. إدخال البريد الإلكتروني وكلمة المرور في الشكل (1) أو الشكل (16).</div>
+            <div class="flow-step">2. إرسال طلب <code>POST /api/v1/auth/login</code> للخادم المركزي.</div>
+            <div class="flow-step">3. التحقق من صحة التجزئة المشفرة (Bcrypt) وإصدار توكن الوصول الرقمي.</div>
+            <div class="flow-step">4. توجيه المستخدم للشاشة الرئيسية أو لوحة الصيدلية وتخزين التوكن بأمان.</div>
+        </div>
+    </div>
+
+    <!-- UC-02 -->
+    <div class="use-case-card">
+        <div class="use-case-header">
+            <span>حالة الاستخدام: UC-02 — البحث الجغرافي وحساب المسافات بهافرسين</span>
+            <span>المرجع المرئي: الشكل (3) والشكل (4)</span>
+        </div>
+        <div class="use-case-body">
+            <div class="use-case-meta">
+                <div><strong>الفاعل الأساسي:</strong> المريض عبر تطبيق Flutter</div>
+                <div><strong>الخوارزمية المطبقة:</strong> Haversine Great-Circle Formula</div>
+                <div><strong>الشرط المسبق:</strong> تفعيل خدمة تحديد الموقع الجغرافي GPS</div>
+                <div><strong>النتيجة:</strong> فرز الصيدليات المتاحة من الأقرب للأبعد</div>
+            </div>
+            <p><strong>خطوات التدفق الأساسي:</strong></p>
+            <div class="flow-step">1. إدخال اسم الدواء في شريط البحث (الشكل 3) وتوليد إحداثيات GPS.</div>
+            <div class="flow-step">2. إرسال طلب <code>GET /api/v1/medicines/search</code> مع خط الطول والعرض.</div>
+            <div class="flow-step">3. تطبيق معادلة هافرسين الرياضية بالخادم لاستخراج المسافة الدقيقة بالكيلومتر.</div>
+            <div class="flow-step">4. عرض النتائج مصنفة مع الكميات والأسعار والمسافة (الشكل 4).</div>
+        </div>
+    </div>
+
+    <!-- UC-04 -->
+    <div class="use-case-card">
+        <div class="use-case-header">
+            <span>حالة الاستخدام: UC-04 — حجز الدواء وقفل المخزون بمهلة زمنية (TTL)</span>
+            <span>المرجع المرئي: الشكل (8) والشكل (9)</span>
+        </div>
+        <div class="use-case-body">
+            <div class="use-case-meta">
+                <div><strong>الفاعل الأساسي:</strong> المريض المسجل (Authenticated Patient)</div>
+                <div><strong>آلية الأمان:</strong> Pessimistic Locking (SELECT FOR UPDATE)</div>
+                <div><strong>صلاحية الحجز:</strong> 30 دقيقة كاملة</div>
+                <div><strong>النتيجة:</strong> قفل العبوات وإصدار تذكرة الاستلام الرسمية</div>
+            </div>
+            <p><strong>خطوات التدفق الأساسي:</strong></p>
+            <div class="flow-step">1. تحديد عدد العبوات والضغط على زر "حجز مؤكد الآن" في الشكل (8).</div>
+            <div class="flow-step">2. بدء معاملة آمنة بالخادم وقفل سجل المخزون بالصيدلية تعليقياً لمنع التزامن.</div>
+            <div class="flow-step">3. خصم الكمية من المخزون المتاح، وتوليد كود حجز فريد لا يتغير (الشكل 9).</div>
+            <div class="flow-step">4. إصدار تذكرة الحجز (Boarding Pass) وظهور الطلب فوراً في بوابة الصيدلي (الشكل 19).</div>
+        </div>
+    </div>
+
+    <!-- UC-09 -->
+    <div class="use-case-card">
+        <div class="use-case-header">
+            <span>حالة الاستخدام: UC-09 — استقبال وتأكيد صرف تذكرة الحجز بالصيدلية</span>
+            <span>المرجع المرئي: الشكل (9) والشكل (19) والشكل (20)</span>
+        </div>
+        <div class="use-case-body">
+            <div class="use-case-meta">
+                <div><strong>الفاعل الأساسي:</strong> الصيدلي (Web Portal)</div>
+                <div><strong>الشرط المسبق:</strong> حضور المريض وإبراز كود الحجز قبل انتهاء المهلة</div>
+                <div><strong>النتيجة:</strong> تغيير حالة التذكرة إلى مكتمل وصرف الدواء</div>
+            </div>
+            <p><strong>خطوات التدفق الأساسي:</strong></p>
+            <div class="flow-step">1. يستعرض الصيدلي طلبات الحجز الواردة في الشكل (19).</div>
+            <div class="flow-step">2. يطابق الصيدلي رمز الحجز الطبي أو يمسح كود الـ QR من هاتف المريض (الشكل 9).</div>
+            <div class="flow-step">3. يضغط الصيدلي على زر "تأكيد التسليم" لتأكيد المعاملة.</div>
+            <div class="flow-step">4. يتغير الحجز إلى <code>completed</code> وتتحول شاشة تذكرة المريض إلى اللون الأخضر ويظهر إشعار النجاح (الشكل 20).</div>
+        </div>
+    </div>
+
+    <!-- UC-10 -->
+    <div class="use-case-card">
+        <div class="use-case-header">
+            <span>حالة الاستخدام: UC-10 — استرجاع المخزون التلقائي عند انتهاء الصلاحية</span>
+            <span>المرجع المرئي: محرك الخادم المؤتمت</span>
+        </div>
+        <div class="use-case-body">
+            <div class="use-case-meta">
+                <div><strong>الفاعل الأساسي:</strong> محرك الجدولة التلقائي بالخادم (Server Engine)</div>
+                <div><strong>المحفز:</strong> انقضاء مهلة الـ 30 دقيقة دون حضور المريض للصيدلية</div>
+                <div><strong>النتيجة:</strong> إعادة العبوات المحجوزة للمخزون المتاح تلقائياً</div>
+            </div>
+            <p><strong>خطوات التدفق الأساسي:</strong></p>
+            <div class="flow-step">1. يفحص الخادم الحجوزات المعلقة التي تجاوزت مهلتها <code>expires_at &lt; now()</code>.</div>
+            <div class="flow-step">2. تحويل حالة الحجز إلى <code>expired</code> وإعادة الكميات لحقل المخزون المتاح.</div>
+            <div class="flow-step">3. حماية الصيدلية من الحجوزات الوهمية وتفادي احتكار الأدوية النادرة.</div>
+        </div>
+    </div>
+
+    <!-- ==================== المراجع ==================== -->
+    <div class="page-break"></div>
+    <h1 class="chapter-title"><span>5</span> المراجع الأكاديمية المعتمدة (References - APA 7th)</h1>
+    <p style="font-size: 10.5pt; text-indent: -20px; padding-right: 25px; line-height: 2; margin-top: 20px;">
+        American Psychological Association. (2020). <em>Publication manual of the American Psychological Association</em> (7th ed.). American Psychological Association. https://doi.org/10.1037/0000165-000<br><br>
+        Fielding, R. T. (2000). <em>Architectural styles and the design of network-based software architectures</em> (Doctoral dissertation). University of California, Irvine.<br><br>
+        Google. (2024). <em>Flutter architectural overview and Clean Code patterns</em>. Google Open Source Documentation. https://docs.flutter.dev/resources/architectural-overview<br><br>
+        Martin, R. C. (2018). <em>Clean architecture: A craftsman's guide to software structure and design</em>. Prentice Hall.<br><br>
+        Otwell, T. (2024). <em>Laravel: The PHP framework for web artisans (Documentation v11)</em>. Laravel LLC. https://laravel.com/docs<br><br>
+        Tanenbaum, A. S., &amp; Van Steen, M. (2017). <em>Distributed systems: Principles and paradigms</em> (3rd ed.). CreateSpace Independent Publishing Platform.
+    </p>
+
+</div>
+
+</body>
+</html>

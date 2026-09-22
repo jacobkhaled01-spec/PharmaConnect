@@ -13,6 +13,8 @@ class ReservationModel {
   final List<ReservationItemModel> items;
   final DateTime? createdAt;
 
+  final DateTime clientLoadedAt;
+
   ReservationModel({
     required this.id,
     required this.reservationCode,
@@ -25,45 +27,54 @@ class ReservationModel {
     required this.pharmacy,
     required this.items,
     this.createdAt,
-  });
+    DateTime? clientLoadedAt,
+  }) : clientLoadedAt = clientLoadedAt ?? DateTime.now();
 
   factory ReservationModel.fromJson(Map<String, dynamic> json) {
     return ReservationModel(
-      id: json['id'] ?? 0,
+      id: (json['id'] as num?)?.toInt() ?? 0,
       reservationCode: json['reservation_code'] ?? '',
       status: json['status'] ?? 'pending',
       totalAmount: (json['total_amount'] as num?)?.toDouble() ?? 0.0,
       currency: json['currency'] ?? 'YER',
       expiresAt: json['expires_at'] != null ? DateTime.tryParse(json['expires_at']) : null,
-      ttlSecondsRemaining: json['ttl_seconds_remaining'] ?? 1800,
-      isExpired: json['is_expired'] ?? false,
+      ttlSecondsRemaining: (json['ttl_seconds_remaining'] as num?)?.toInt() ?? 1800,
+      isExpired: json['is_expired'] == true,
       pharmacy: PharmacyInfo.fromJson(json['pharmacy'] ?? {}),
       items: (json['items'] as List<dynamic>?)
               ?.map((item) => ReservationItemModel.fromJson(item))
               .toList() ??
           [],
       createdAt: json['created_at'] != null ? DateTime.tryParse(json['created_at']) : null,
+      clientLoadedAt: DateTime.now(),
     );
   }
 
   /// احتساب الثواني المتبقية الحقيقية بناءً على فارق توقيت النظام الآن
   int get currentRemainingSeconds {
     if (status == 'completed' || status == 'cancelled') return 0;
+    if (status == 'expired') return 0;
+
+    // 1. حساب المهلة المتبقية بناءً على التناقص المحلي للـ TTL المستلم من الخادم
+    final elapsedSinceLoad = DateTime.now().difference(clientLoadedAt).inSeconds;
+    final remainingFromTtl = ttlSecondsRemaining - elapsedSinceLoad;
+
+    // 2. إذا توفر expiresAt وفارقه إيجابي نحسبه أيضاً
     if (expiresAt != null) {
-      final diff = expiresAt!.difference(DateTime.now()).inSeconds;
-      return diff > 0 ? diff : 0;
+      final diff = expiresAt!.toLocal().difference(DateTime.now()).inSeconds;
+      if (diff > 0) {
+        return diff;
+      }
     }
-    return ttlSecondsRemaining;
+
+    return remainingFromTtl > 0 ? remainingFromTtl : 0;
   }
 
-  /// هل انتهت المهلة فعلياً بناءً على ساعة الجهاز الآن
+  /// هل انتهت المهلة فعلياً
   bool get isCurrentlyExpired {
     if (status == 'completed' || status == 'cancelled') return false;
     if (status == 'expired') return true;
-    if (expiresAt != null) {
-      return DateTime.now().isAfter(expiresAt!);
-    }
-    return isExpired;
+    return currentRemainingSeconds <= 0;
   }
 }
 
@@ -88,7 +99,7 @@ class ReservationItemModel {
     return ReservationItemModel(
       medicineName: json['medicine_name'] ?? '',
       scientificName: json['scientific_name'] ?? '',
-      quantity: json['quantity'] ?? 1,
+      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
       unitPrice: (json['unit_price'] as num?)?.toDouble() ?? 0.0,
       subtotal: (json['subtotal'] as num?)?.toDouble() ?? 0.0,
       imageUrl: json['image_url'],

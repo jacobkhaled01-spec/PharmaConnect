@@ -39,6 +39,10 @@ dependencies:
   http: ^1.2.0
   url_launcher: ^6.3.0
   google_fonts: ^8.2.1
+  sqflite: ^2.3.3+1
+  path: ^1.9.0
+  sqflite_common_ffi: 2.3.3
+  sqflite_common_ffi_web: ^0.4.3+1
 
 dev_dependencies:
   flutter_test:
@@ -53,6 +57,8 @@ dev_dependencies:
 
 dependency_overrides:
   path_provider_foundation: 2.4.0
+  sqflite_common_ffi: 2.3.3
+  sqlite3: 2.4.5
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

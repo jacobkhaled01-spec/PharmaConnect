@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/network/api_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_controller.dart';
-import 'auth_screen.dart';
+import '../../core/constants/app_constants.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -337,13 +337,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  void _logout() {
-    ApiService().logout();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تم تسجيل الخروج بنجاح')),
-    );
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (context) => const AuthScreen()),
+  void _logout() async {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    await ApiService().logout();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم تسجيل الخروج بنجاح')),
+      );
+    }
+    navigator.pushNamedAndRemoveUntil(
+      AppConstants.authRoute,
       (route) => false,
     );
   }
