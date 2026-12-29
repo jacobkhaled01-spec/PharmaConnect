@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/network/api_service.dart';
+import '../../core/services/location_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/constants/app_constants.dart';
@@ -20,7 +21,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isLoading = false;
   String? _errorMessage;
 
-  String _selectedCity = 'صنعاء، اليمن';
   bool _notificationsEnabled = true;
 
   @override
@@ -165,15 +165,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showCitySelector() {
-    final cities = [
-      'صنعاء، اليمن',
-      'عدن، اليمن',
-      'تعز، اليمن',
-      'إب، اليمن',
-      'حضرموت / المكلا',
-      'الحديدة، اليمن',
-      'ذمار، اليمن',
-    ];
+    // مراكز المدن التقريبية (خط العرض، خط الطول). القيمة null تعني العودة إلى الموقع الفعلي
+    const Map<String, (double, double)?> cities = {
+      'موقعي الحالي (GPS)': null,
+      'صنعاء، اليمن': (15.3694, 44.1910),
+      'عدن، اليمن': (12.7855, 45.0187),
+      'تعز، اليمن': (13.5795, 44.0209),
+      'إب، اليمن': (13.9667, 44.1833),
+      'حضرموت / المكلا': (14.5425, 49.1242),
+      'الحديدة، اليمن': (14.7978, 42.9545),
+      'ذمار، اليمن': (14.5427, 44.4051),
+    };
 
     showModalBottomSheet(
       context: context,
@@ -197,8 +199,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 style: TextStyle(color: PharmaTheme.textMuted, fontSize: 12),
               ),
               const Divider(height: 20),
-              ...cities.map((city) {
-                final isSelected = city == _selectedCity;
+              ...cities.entries.map((entry) {
+                final city = entry.key;
+                final isSelected = city == LocationService().locationName;
                 return ListTile(
                   leading: Icon(
                     Icons.location_city_rounded,
@@ -215,13 +218,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ? const Icon(Icons.check_circle_rounded, color: PharmaTheme.primaryGreen)
                       : null,
                   onTap: () {
-                    setState(() {
-                      _selectedCity = city;
-                    });
+                    final center = entry.value;
+                    if (center == null) {
+                      LocationService().fetchCurrentLocation(overrideManual: true);
+                    } else {
+                      LocationService().setManualLocation(center.$1, center.$2, city);
+                    }
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('تم تعيين النطاق الجغرافي: $city'),
+                        content: Text(center == null ? 'جارٍ تحديد موقعك الحالي...' : 'تم تعيين النطاق الجغرافي: $city'),
                         backgroundColor: PharmaTheme.primaryGreen,
                         duration: const Duration(seconds: 2),
                       ),
@@ -536,7 +542,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.location_on_rounded,
                 title: 'المدينة والنطاق الجغرافي',
                 subtitle: 'اضغط لتغيير المدينة الحالية',
-                trailing: _buildBadge(_selectedCity, isDark),
+                trailing: ListenableBuilder(
+                  listenable: LocationService(),
+                  builder: (context, _) => _buildBadge(LocationService().locationName, isDark),
+                ),
                 onTap: _showCitySelector,
               ),
               Divider(height: 1, indent: 64, endIndent: 16, color: borderColor),

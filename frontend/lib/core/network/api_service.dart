@@ -6,6 +6,8 @@ import '../../data/models/medicine_search_model.dart';
 import '../../data/models/reservation_model.dart';
 import '../../data/models/user_model.dart';
 import '../constants/app_constants.dart';
+import '../errors/app_exceptions.dart';
+import '../services/location_service.dart';
 
 class AuthResult {
   final bool success;
@@ -158,33 +160,39 @@ class ApiService extends ChangeNotifier {
             uri,
             headers: _headers,
             body: json.encode({
-              'email': _currentUser!.email,
               'name': name,
               'phone': phone,
             }),
           )
           .timeout(const Duration(seconds: 5));
 
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> body = json.decode(utf8.decode(response.bodyBytes));
-        if (body['data'] != null && body['data']['user'] != null) {
-          _currentUser = UserModel.fromJson(body['data']['user']);
-          return AuthResult(success: true, user: _currentUser);
-        }
+      final Map<String, dynamic> body = json.decode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 200 && body['data']?['user'] != null) {
+        _currentUser = UserModel.fromJson(body['data']['user']);
+        notifyListeners();
+        return AuthResult(success: true, user: _currentUser);
       }
+      return AuthResult(
+        success: false,
+        errorMessage: _serverMessage(body) ?? 'تعذر حفظ البيانات (${response.statusCode}).',
+      );
     } catch (_) {
-      // Local fallback in case of connection drop
+      return AuthResult(
+        success: false,
+        errorMessage: 'تعذر الاتصال بالخادم، ولم تُحفظ التعديلات.',
+      );
     }
+  }
 
-    // تحديث الحالة محلياً لضمان تجربة مستخدم سريعة
-    _currentUser = UserModel(
-      id: _currentUser!.id,
-      name: name,
-      email: _currentUser!.email,
-      phone: phone,
-      role: _currentUser!.role,
-    );
-    return AuthResult(success: true, user: _currentUser);
+  /// رسالة الخطأ الواردة من الخادم: أول خطأ تحقق إن وجد، وإلا الرسالة العامة
+  String? _serverMessage(dynamic body) {
+    if (body is! Map) return null;
+    final errors = body['errors'];
+    if (errors is Map && errors.isNotEmpty) {
+      final first = errors.values.first;
+      if (first is List && first.isNotEmpty) return first.first.toString();
+    }
+    return body['message']?.toString();
   }
 
   /// تسجيل الخروج
@@ -201,7 +209,15 @@ class ApiService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// البحث اللحظي عن الأدوية المتوفرة
+  bool _isShowingSampleData = false;
+
+  /// صحيح إذا كانت نتائج البحث الأخيرة بيانات تجريبية بسبب تعذر الاتصال بالخادم
+  bool get isShowingSampleData => _isShowingSampleData;
+
+  /// البحث اللحظي عن الأدوية المتوفرة.
+  ///
+  /// عند تمرير موقع المريض يحسب الخادم المسافة ويرتب بالأقرب ضمن [radiusKm]،
+  /// فإن لم توجد صيدليات ضمن النطاق تُعرض الأبعد مع مسافاتها بدل قائمة فارغة.
   Future<List<MedicineSearchItem>> searchMedicines({
     String? query,
     double? latitude,
@@ -209,48 +225,51 @@ class ApiService extends ChangeNotifier {
     double radiusKm = 20.0,
   }) async {
     try {
-      final queryParams = <String, String>{
+      var items = await _requestSearch({
         if (query != null && query.isNotEmpty) 'q': query,
-        if (latitude != null) 'lat': latitude.toString(),
-        if (longitude != null) 'lng': longitude.toString(),
-        'radius': radiusKm.toString(),
-      };
+        if (latitude != null && longitude != null) ...{
+          'lat': latitude.toString(),
+          'lng': longitude.toString(),
+          'radius': radiusKm.toString(),
+        },
+      });
 
-      final uri = Uri.parse('${AppConstants.baseUrl}${AppConstants.searchMedicinesEndpoint}')
-          .replace(queryParameters: queryParams);
-
-      final response = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 3));
-
-      if (response.statusCode == 200) {
-        final body = json.decode(response.body);
-        final List data = body['data'] ?? [];
-        final items = data.map((item) => MedicineSearchItem.fromJson(item)).toList();
-        return _applyStockDeductions(items);
+      if (items.isEmpty && latitude != null && longitude != null) {
+        items = (await _requestSearch({
+          if (query != null && query.isNotEmpty) 'q': query,
+        }))
+            .map((item) {
+              final lat = item.pharmacy.latitude;
+              final lng = item.pharmacy.longitude;
+              if (lat == null || lng == null) return item;
+              return item.copyWith(
+                distanceKm: LocationService.distanceBetween(latitude, longitude, lat, lng),
+              );
+            })
+            .toList();
       }
-    } catch (_) {
-      // في حال تعذر الاتصال المباشر بالخادم المحلي أثناء التجربة الأولى، نقدم نتائج نموذجية حية
+
+      _isShowingSampleData = false;
+      return items;
+    } catch (e) {
+      debugPrint('[ApiService] searchMedicines warning: $e');
     }
 
-    return _applyStockDeductions(_getFallbackSearchResults(query));
+    // تعذر الاتصال: بيانات تجريبية تعرضها الواجهة مع تنبيه صريح، ولا يمكن حجزها
+    _isShowingSampleData = true;
+    return _getFallbackSearchResults(query);
   }
 
-  static final Map<int, int> _stockDeductions = {};
-
-  List<MedicineSearchItem> _applyStockDeductions(List<MedicineSearchItem> items) {
-    return items.map((item) {
-      final deducted = _stockDeductions[item.stockId] ?? 0;
-      if (deducted <= 0) return item;
-      final newQty = (item.availableQuantity - deducted).clamp(0, 999999);
-      final newStatus = newQty == 0 ? 'out_of_stock' : (newQty <= 5 ? 'low_stock' : 'available');
-      return item.copyWith(
-        availableQuantity: newQty,
-        status: newStatus,
-      );
-    }).toList();
+  Future<List<MedicineSearchItem>> _requestSearch(Map<String, String> queryParams) async {
+    final uri = Uri.parse('${AppConstants.baseUrl}${AppConstants.searchMedicinesEndpoint}')
+        .replace(queryParameters: queryParams.isEmpty ? null : queryParams);
+    final response = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 3));
+    if (response.statusCode != 200) {
+      throw NetworkException('فشل البحث', statusCode: response.statusCode);
+    }
+    final List data = json.decode(utf8.decode(response.bodyBytes))['data'] ?? [];
+    return data.map((item) => MedicineSearchItem.fromJson(item)).toList();
   }
-
-  String? _lastPatientPhone;
-  String? get lastPatientPhone => _lastPatientPhone;
 
   int get activeReservationsCount =>
       _cachedReservations.where((r) => r.status == 'pending' && !r.isExpired).length;
@@ -271,9 +290,6 @@ class ApiService extends ChangeNotifier {
       final queryParams = <String>[];
       if (codes.isNotEmpty) {
         queryParams.add('codes=${Uri.encodeComponent(codes)}');
-      }
-      if (_lastPatientPhone != null && _lastPatientPhone!.isNotEmpty) {
-        queryParams.add('phone=${Uri.encodeComponent(_lastPatientPhone!)}');
       }
 
       final queryString = queryParams.isNotEmpty ? '?${queryParams.join('&')}' : '';
@@ -354,24 +370,25 @@ class ApiService extends ChangeNotifier {
     return null;
   }
 
-  /// إرسال طلب حجز مؤقت
+  /// إرسال طلب حجز مؤقت.
+  ///
+  /// لا يُعاد حجز إلا إذا أكده الخادم. عند الرفض تُرمى [ValidationException] بسبب الرفض،
+  /// وعند انقطاع الاتصال تُرمى [NetworkException].
   Future<ReservationModel> createReservation({
     required int stockId,
+    required int pharmacyId,
     int quantity = 1,
     int ttlMinutes = 30,
     String? patientName,
     String? patientPhone,
-    PharmacyInfo? pharmacy,
-    MedicineInfo? medicine,
-    double unitPrice = 0.0,
   }) async {
-    if (patientPhone != null && patientPhone.isNotEmpty) {
-      _lastPatientPhone = patientPhone;
-    }
+    final knownCodes = _cachedReservations.map((r) => r.reservationCode).toSet();
+    final http.Response response;
+    final dynamic body;
 
     try {
       final uri = Uri.parse('${AppConstants.baseUrl}${AppConstants.reservationsEndpoint}');
-      final response = await http
+      response = await http
           .post(
             uri,
             headers: _headers,
@@ -384,75 +401,86 @@ class ApiService extends ChangeNotifier {
             }),
           )
           .timeout(const Duration(seconds: 35));
-
-      debugPrint('[ApiService] createReservation status: ${response.statusCode}');
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final body = json.decode(response.body);
-        final created = ReservationModel.fromJson(body['data']);
-        _cachedReservations.insert(0, created);
-        _stockDeductions[stockId] = (_stockDeductions[stockId] ?? 0) + quantity;
-        notifyListeners();
-        return created;
-      }
+      body = json.decode(utf8.decode(response.bodyBytes));
     } catch (e) {
       debugPrint('[ApiService] createReservation exception: $e');
+      final recovered = await _findUnacknowledgedReservation(knownCodes, pharmacyId, quantity);
+      if (recovered != null) return recovered;
+      throw const NetworkException(
+        'تعذر تأكيد الحجز بسبب انقطاع الاتصال بالخادم. راجع قائمة حجوزاتك قبل المحاولة مجدداً، '
+        'وأي حجز لا يُستلم يُلغى تلقائياً بانتهاء مهلته.',
+      );
     }
 
-    // فحص ما إذا كان الطلب قد نُفذ بالفعل بالخادم (مثلاً في حال بطء الاستجابة) قبل اللجوء للمحاكاة
-    try {
-      await Future.delayed(const Duration(milliseconds: 1200));
-      final currentList = await getMyReservations();
-      if (currentList.isNotEmpty) {
-        for (final r in currentList) {
-          if ((r.pharmacy.id == (pharmacy?.id ?? -1) || r.pharmacy.name == (pharmacy?.name ?? '')) &&
-              r.createdAt != null &&
-              DateTime.now().difference(r.createdAt!).inMinutes < 5) {
-            _stockDeductions[stockId] = (_stockDeductions[stockId] ?? 0) + quantity;
-            return r;
-          }
-        }
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      final created = ReservationModel.fromJson(body['data']);
+      _cachedReservations.insert(0, created);
+      notifyListeners();
+      return created;
+    }
+    if (response.statusCode == 422) {
+      throw ValidationException(_serverMessage(body) ?? 'رفض الخادم طلب الحجز.');
+    }
+    throw NetworkException(
+      'تعذر إتمام الحجز بسبب خطأ في الخادم (${response.statusCode}).',
+      statusCode: response.statusCode,
+    );
+  }
+
+  /// قد يُسجَّل الحجز في الخادم ثم ينقطع الاتصال قبل وصول الرد. للمستخدم المسجل نبحث عن
+  /// حجز جديد لم يكن معروفاً قبل الطلب ويطابقه، بدل دفعه إلى حجز مكرر.
+  Future<ReservationModel?> _findUnacknowledgedReservation(
+    Set<String> knownCodes,
+    int pharmacyId,
+    int quantity,
+  ) async {
+    if (!isAuthenticated) return null;
+    final knownBefore = Set<String>.from(knownCodes);
+    for (final r in List.of(await getMyReservations())) {
+      final age = r.createdAt == null ? null : DateTime.now().difference(r.createdAt!);
+      if (!knownBefore.contains(r.reservationCode) &&
+          r.status == 'pending' &&
+          r.pharmacy.id == pharmacyId &&
+          r.items.any((i) => i.quantity == quantity) &&
+          age != null &&
+          age.inMinutes.abs() < 2) {
+        return r;
       }
-    } catch (_) {}
+    }
+    return null;
+  }
 
-    _stockDeductions[stockId] = (_stockDeductions[stockId] ?? 0) + quantity;
+  /// إلغاء حجز نشط وإعادة كميته إلى مخزون الصيدلية.
+  /// يُرسل رمز الحجز لأنه إثبات الملكية الوحيد لدى الزائر غير المسجل.
+  Future<ReservationModel> cancelReservation(ReservationModel reservation) async {
+    final http.Response response;
+    final dynamic body;
+    try {
+      final uri = Uri.parse(
+        '${AppConstants.baseUrl}${AppConstants.reservationsEndpoint}/${reservation.id}/cancel',
+      );
+      response = await http
+          .post(
+            uri,
+            headers: _headers,
+            body: json.encode({'reservation_code': reservation.reservationCode}),
+          )
+          .timeout(const Duration(seconds: 15));
+      body = json.decode(utf8.decode(response.bodyBytes));
+    } catch (e) {
+      debugPrint('[ApiService] cancelReservation exception: $e');
+      throw const NetworkException('تعذر الاتصال بالخادم، ولم يتأكد إلغاء الحجز. حاول مجدداً.');
+    }
 
-    final resolvedPharmacy = pharmacy ??
-        PharmacyInfo(
-          id: 1,
-          name: 'صيدلية معتمدة في النظام',
-          phone: '+967770000000',
-          address: 'صنعاء - الجمهورية اليمنية',
-          latitude: 15.3500,
-          longitude: 44.2000,
-        );
+    if (response.statusCode != 200) {
+      throw ValidationException(_serverMessage(body) ?? 'تعذر إلغاء الحجز.');
+    }
 
-    final resolvedItem = ReservationItemModel(
-      medicineName: medicine?.tradeName ?? 'دواء محجوز',
-      scientificName: medicine?.scientificName ?? 'مستحضر طبي',
-      quantity: quantity,
-      unitPrice: unitPrice > 0 ? unitPrice : 1500.0,
-      subtotal: (unitPrice > 0 ? unitPrice : 1500.0) * quantity,
-    );
-
-    // نموذج حجز مؤقت يعتمد على الصيدلية والدواء المحددين فعلياً
-    final fallbackRes = ReservationModel(
-      id: DateTime.now().millisecondsSinceEpoch,
-      reservationCode: 'RES-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
-      status: 'pending',
-      totalAmount: resolvedItem.subtotal,
-      currency: 'YER',
-      expiresAt: DateTime.now().add(Duration(minutes: ttlMinutes)),
-      ttlSecondsRemaining: ttlMinutes * 60,
-      isExpired: false,
-      pharmacy: resolvedPharmacy,
-      items: [resolvedItem],
-      createdAt: DateTime.now(),
-    );
-
-    _cachedReservations.insert(0, fallbackRes);
+    final cancelled = ReservationModel.fromJson(body['data']);
+    final index = _cachedReservations.indexWhere((r) => r.reservationCode == cancelled.reservationCode);
+    if (index != -1) _cachedReservations[index] = cancelled;
     notifyListeners();
-    return fallbackRes;
+    return cancelled;
   }
 
   /// بيانات محاكاة مطابقة لبيانات قاعدة البيانات الحقيقية

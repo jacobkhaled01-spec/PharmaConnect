@@ -7,6 +7,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'core/constants/app_constants.dart';
 import 'core/constants/app_enums.dart';
 import 'core/network/api_service.dart';
+import 'core/services/location_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'data/models/medicine_search_model.dart';
@@ -139,6 +140,8 @@ class HomeScreenState extends State<HomeScreen> {
   List<MedicineSearchItem> _searchResults = [];
   bool _isLoading = false;
   Timer? _badgeTicker;
+  int _searchRequestId = 0;
+  (double, double)? _lastLocation;
 
   // إعدادات الفرز والتصفية (المحاضرة 10)
   String _selectedCategory = 'الكل';
@@ -174,16 +177,36 @@ class HomeScreenState extends State<HomeScreen> {
       if (mounted) setState(() {});
     });
     ApiService().addListener(_onApiChange);
+    _lastLocation = _knownLocation;
+    LocationService().addListener(_onLocationChange);
+    LocationService().fetchCurrentLocation();
   }
 
   void _onApiChange() {
     if (mounted) setState(() {});
   }
 
+  (double, double)? get _knownLocation {
+    final location = LocationService();
+    return location.hasLocation ? (location.userLat, location.userLng) : null;
+  }
+
+  /// إعادة البحث عند معرفة موقع المريض أو تغييره، ليعمل ترتيب "الأقرب"
+  void _onLocationChange() {
+    if (!mounted) return;
+    final location = _knownLocation;
+    if (location != _lastLocation) {
+      _lastLocation = location;
+      if (_gpsEnabled) _fetchMedicines(_searchController.text);
+    }
+    setState(() {});
+  }
+
   @override
   void dispose() {
     _badgeTicker?.cancel();
     ApiService().removeListener(_onApiChange);
+    LocationService().removeListener(_onLocationChange);
     _searchController.dispose();
     super.dispose();
   }
@@ -194,9 +217,16 @@ class HomeScreenState extends State<HomeScreen> {
       _isLoading = true;
     });
 
-    final results = await ApiService().searchMedicines(query: cleanQuery.isEmpty ? null : cleanQuery);
+    final requestId = ++_searchRequestId;
+    final location = _gpsEnabled ? _knownLocation : null;
+    final results = await ApiService().searchMedicines(
+      query: cleanQuery.isEmpty ? null : cleanQuery,
+      latitude: location?.$1,
+      longitude: location?.$2,
+    );
 
-    if (mounted) {
+    // تجاهل رد متأخر لبحث أقدم
+    if (mounted && requestId == _searchRequestId) {
       setState(() {
         _searchResults = results;
         _isLoading = false;
@@ -216,6 +246,7 @@ class HomeScreenState extends State<HomeScreen> {
     required bool gpsEnabled,
     required MedicineSortOption sortOption,
   }) {
+    final gpsChanged = gpsEnabled != _gpsEnabled;
     setState(() {
       _selectedCategory = category;
       _availableOnly = availableOnly;
@@ -223,6 +254,7 @@ class HomeScreenState extends State<HomeScreen> {
       _gpsEnabled = gpsEnabled;
       _sortOption = sortOption;
     });
+    if (gpsChanged) _fetchMedicines(_searchController.text);
   }
 
   List<MedicineSearchItem> get _filteredResults {
@@ -237,7 +269,7 @@ class HomeScreenState extends State<HomeScreen> {
 
     // تصفية التوفر
     if (_availableOnly) {
-      list = list.where((item) => item.status == 'available' && item.availableQuantity > 0).toList();
+      list = list.where((item) => item.isReservable).toList();
     }
 
     // ترتيب النتائج
@@ -319,7 +351,7 @@ class HomeScreenState extends State<HomeScreen> {
                       const Icon(Icons.location_on_rounded, size: 12, color: PharmaTheme.primaryGreen),
                       const SizedBox(width: 2),
                       Text(
-                        'صنعاء، اليمن • 45 صيدلية نشطة',
+                        LocationService().isLocating ? 'جارٍ تحديد موقعك...' : LocationService().locationName,
                         style: TextStyle(
                           fontSize: 11,
                           color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
@@ -697,6 +729,28 @@ class HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
+
+            if (ApiService().isShowingSampleData && !_isLoading)
+              Container(
+                margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.cloud_off_rounded, color: Color(0xFF92400E), size: 20),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'تعذر الاتصال بالخادم. النتائج المعروضة بيانات تجريبية وليست توفراً حقيقياً.',
+                        style: TextStyle(color: Color(0xFF92400E), fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
 
             if (_isLoading)
               const Padding(
