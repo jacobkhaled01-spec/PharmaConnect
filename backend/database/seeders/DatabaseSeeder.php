@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // كلمة مرور الحسابات الأولية: تُضبط في الخادم المنشور عبر SEED_PASSWORD لأن القيمة الافتراضية معلنة
+        // كلمة مرور المشرف والصيدليات: تُضبط في الخادم المنشور عبر SEED_PASSWORD لأن القيمة الافتراضية معلنة
         $seedPassword = config('app.seed_password');
 
         // 1. إنشاء المشرف العام (Super Admin)
@@ -52,7 +52,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'patient@pharmaconnect.ye',
             'phone' => '+967773333333',
             'role' => 'patient',
-            'password' => Hash::make($seedPassword),
+            'password' => Hash::make('password123'),
         ]);
 
         // 4. إنشاء كيانات الصيدليات بمواقع جغرافية حقيقية (صنعاء - شارع حدة والستين)
