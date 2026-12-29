@@ -199,11 +199,10 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/auth/profile', [AuthController::class, 'profile']);
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
+        // مسار بديل يستخدمه تطبيق الهاتف (بنفس الحماية)
+        Route::put('/auth/profile/update', [AuthController::class, 'updateProfile']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
     });
-
-    // مسار تعديل احتياطي مباشر
-    Route::put('/auth/profile/update', [AuthController::class, 'updateProfile']);
 });
 ```
 
@@ -1073,7 +1072,7 @@ sequenceDiagram
 - **الإجابة:** تم تزويد خدمة الشبكة `ApiService` بآلية معالجة استثناءات مهلة الاتصال (`TimeoutException` و `SocketException`). في حال تعذر الوصول للخادم في أول تشغيل، يعتمد العميل على بيانات نموذجية محلية حية (Dynamic Fallback Data) مع محاكاة خصم المخزون وعمل المؤقت التنازلي؛ مما يضمن استمرار التطبيق بسلاسة تامة دون انهيار (Graceful Degradation).
 
 ### س9: ما هي الفائدة من بوابة الربط البرمجي للشركاء (B2B Partner API)؟
-- **الإجابة:** معظم الصيدليات الكبرى تمتلك أنظمة نقاط بيع (POS) وبرامج محاسبية خاصة. توفر بوابة الشركاء نقاط نهاية موحدة لتمكين تلك الأنظمة من رفع تحديثات المخزون دفعة واحدة (`/api/v1/partner/inventory/sync`)، أو إرسال تحديث لحظي مع كل فاتورة بيع محلية (`/inventory/update-item`)، أو سحب وتأكيد الحجوزات؛ مما يحول النظام إلى منصة متكاملة حقيقية.
+- **الإجابة:** معظم الصيدليات الكبرى تمتلك أنظمة نقاط بيع (POS) وبرامج محاسبية خاصة. توفر بوابة الشركاء نقاط نهاية موحدة لتمكين تلك الأنظمة من رفع تحديثات المخزون دفعة واحدة (`/api/v1/partner/inventory/sync`)، أو إرسال تحديث لحظي مع كل فاتورة بيع محلية (`/inventory/update-item`)، أو سحب وتأكيد الحجوزات؛ مما يحول النظام إلى منصة متكاملة حقيقية. ويتطلب كل طلب مفتاح الصيدلية السري في الترويسة `X-Api-Key`، ويولّده الصيدلي من صفحة المخزون.
 
 ### س10: كيف تم بناء الخريطة الجغرافية بدون الاعتماد على مفاتيح Google Maps المدفوعة؟
 - **الإجابة:** صُممت ويدجت `PharmacyRouteMapWidget` لتعتمد على **Slippy Map Tiles** المفتوحة المصدر المأخوذة من خوادم **CartoDB / OpenStreetMap**. يقوم الكود بتحويل خطوط الطول والعرض وزاوية التقريب إلى إحداثيات مربعات (`Tile X`, `Tile Y`, `Zoom`)، ثم جلب صور المربعات عبر طلبات HTTP عادية ورسم مؤشرات المواقع والمسار فوقها بسلاسة وبشكل مجاني 100%.
