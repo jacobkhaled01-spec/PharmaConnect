@@ -39,7 +39,7 @@
             <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34D399; margin-bottom: 8px;">واجهة الربط البرمجي B2B REST API</span>
             <h2 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 6px;">ربط أنظمة الصيدليات الخارجية مع PharmaConnect</h2>
             <p style="color: #94A3B8; font-size: 0.9rem; max-width: 800px; line-height: 1.5;">
-                يوفر نظامنا واجهات برمجة تطبيقات موحدة (RESTful Endpoints) تتيح لأي صيدلية ربط نظامها المحاسبي أو برنامج نقاط البيع (POS / Onyx Pro) مع منصتنا تلقائياً دون الحاجة لتعديل يدوي.
+                يوفر نظامنا واجهات برمجة تطبيقات موحدة (RESTful Endpoints) تتيح لأي صيدلية ربط نظامها المحاسبي أو برنامج نقاط البيع (POS / Onyx Pro) مع منصتنا تلقائياً دون الحاجة لتعديل يدوي. يتطلب كل طلب مفتاح الصيدلية السري في الترويسة <code>X-Api-Key</code>، ويولّده الصيدلي من صفحة المخزون.
             </p>
         </div>
         <div style="background: rgba(255,255,255,0.08); padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">

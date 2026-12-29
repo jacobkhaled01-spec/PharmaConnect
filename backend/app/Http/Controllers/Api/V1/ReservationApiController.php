@@ -138,44 +138,16 @@ class ReservationApiController extends Controller
             ]);
         }
 
-        // 2. إذا كان زائراً ويمتلك رموز حجز محددة أو رقم هاتف
-        $codes = $request->query('codes');
-        $phone = $request->query('phone');
-        $codeList = $codes ? array_filter(array_map('trim', explode(',', $codes))) : [];
-        $cleanPhone = $phone ? preg_replace('/[^0-9]/', '', $phone) : null;
+        // 2. الزائر: لا يرى إلا الحجوزات التي يملك رموزها. لا يُقبل البحث برقم الهاتف
+        // لأنه معلومة غير سرية تكشف حجوزات الآخرين ورموزها.
+        $codeList = array_filter(array_map('trim', explode(',', (string) $request->query('codes', ''))));
 
-        $query = Reservation::with(['pharmacy', 'reservationItems.pharmacyMedicine.medicine']);
-
-        if (! empty($codeList) && ! empty($cleanPhone)) {
-            $foundUser = User::where('phone', $phone)->orWhere('phone', $cleanPhone)->first();
-            $query->where(function ($q) use ($codeList, $foundUser) {
-                $q->whereIn('reservation_code', $codeList);
-                if ($foundUser) {
-                    $q->orWhere('user_id', $foundUser->id);
-                }
-            });
-        } elseif (! empty($codeList)) {
-            $query->whereIn('reservation_code', $codeList);
-        } elseif (! empty($cleanPhone)) {
-            $foundUser = User::where('phone', $phone)->orWhere('phone', $cleanPhone)->first();
-            if ($foundUser) {
-                $query->where('user_id', $foundUser->id);
-            } else {
-                return response()->json([
-                    'success' => true,
-                    'count' => 0,
-                    'data' => [],
-                ]);
-            }
-        } else {
-            return response()->json([
-                'success' => true,
-                'count' => 0,
-                'data' => [],
-            ]);
-        }
-
-        $reservations = $query->latest()->get();
+        $reservations = empty($codeList)
+            ? collect()
+            : Reservation::with(['pharmacy', 'reservationItems.pharmacyMedicine.medicine'])
+                ->whereIn('reservation_code', $codeList)
+                ->latest()
+                ->get();
 
         return response()->json([
             'success' => true,
@@ -185,14 +157,23 @@ class ReservationApiController extends Controller
     }
 
     /**
-     * إلغاء الحجز من قِبل المريض
+     * إلغاء الحجز من قِبل صاحبه: المستخدم المسجل، أو الزائر الذي يرسل رمز الحجز
      */
     public function cancel(int $id, Request $request): JsonResponse
     {
+        $validated = $request->validate(['reservation_code' => 'nullable|string|max:50']);
+        $code = $validated['reservation_code'] ?? null;
+        $user = $this->resolveUser($request);
+
+        if (! $user && ! $code) {
+            return response()->json([
+                'success' => false,
+                'message' => 'يرجى تسجيل الدخول أو إرسال رمز الحجز لإلغائه.',
+            ], 401);
+        }
+
         try {
-            $user = $request->user() ?? User::where('role', 'patient')->first();
-            $userId = $user ? $user->id : 0;
-            $reservation = $this->reservationService->cancelReservation($id, $userId);
+            $reservation = $this->reservationService->cancelReservation($id, $user?->id, $code);
 
             return response()->json([
                 'success' => true,
@@ -208,13 +189,20 @@ class ReservationApiController extends Controller
     }
 
     /**
-     * استعلام تفصيلي عن حالة حجز معين برقم الحجز أو المعرف
+     * استعلام تفصيلي عن حالة حجز معين برمزه، أو بمعرفه الرقمي لصاحبه المسجل فقط
      */
-    public function show(string $codeOrId): JsonResponse
+    public function show(string $codeOrId, Request $request): JsonResponse
     {
+        // المعرف الرقمي متسلسل ويسهل تخمينه، فلا يكفي وحده لكشف الحجز ورمزه
+        $user = ctype_digit($codeOrId) ? $this->resolveUser($request) : null;
+
         $reservation = Reservation::with(['pharmacy', 'reservationItems.pharmacyMedicine.medicine'])
-            ->where('reservation_code', $codeOrId)
-            ->orWhere('id', is_numeric($codeOrId) ? (int) $codeOrId : 0)
+            ->where(function ($q) use ($codeOrId, $user) {
+                $q->where('reservation_code', $codeOrId);
+                if ($user) {
+                    $q->orWhere(fn ($own) => $own->where('id', (int) $codeOrId)->where('user_id', $user->id));
+                }
+            })
             ->first();
 
         if (! $reservation) {
