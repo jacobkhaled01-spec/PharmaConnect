@@ -51,10 +51,10 @@ flutter run
 
 | البوابة | البريد الإلكتروني | كلمة المرور | الدور |
 | :--- | :--- | :--- | :--- |
-| **بوابة الويب** | `admin@pharmaconnect.com` | `password` | **المشرف العام (عرض شامل لكافة الصيدليات)** |
-| **بوابة الويب** | `alshifa@pharmaconnect.com` | `password` | **صيدلية الشفاء المركزية** |
-| **بوابة الويب** | `alamal@pharmaconnect.com` | `password` | **صيدلية الأمل الحديثة** |
-| **تطبيق الهاتف**| `patient@pharmaconnect.com` | `password` | **حساب مريض مسجل مسبقاً** |
+| **بوابة الويب** | `admin@pharmaconnect.ye` | `password123` | **المشرف العام (عرض شامل لكافة الصيدليات)** |
+| **بوابة الويب** | `shifa@pharmaconnect.ye` | `password123` | **صيدلية الشفاء المركزية** |
+| **بوابة الويب** | `amal@pharmaconnect.ye` | `password123` | **صيدلية الأمل الحديثة** |
+| **تطبيق الهاتف**| `patient@pharmaconnect.ye` | `password123` | **حساب مريض مسجل مسبقاً** |
 
 ---
 

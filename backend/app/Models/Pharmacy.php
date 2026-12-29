@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Pharmacy extends Model
 {
@@ -24,6 +25,10 @@ class Pharmacy extends Model
         'is_verified',
     ];
 
+    protected $hidden = [
+        'api_key_hash',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -32,6 +37,22 @@ class Pharmacy extends Model
             'is_active' => 'boolean',
             'is_verified' => 'boolean',
         ];
+    }
+
+    /**
+     * توليد مفتاح ربط جديد وإبطال السابق. يُحفظ التجزئة فقط، فلا يمكن عرض المفتاح مرة أخرى.
+     */
+    public function regenerateApiKey(): string
+    {
+        $key = 'pck_'.Str::random(48);
+        $this->forceFill(['api_key_hash' => hash('sha256', $key)])->save();
+
+        return $key;
+    }
+
+    public static function findByApiKey(string $key): ?self
+    {
+        return static::where('api_key_hash', hash('sha256', $key))->first();
     }
 
     public function user(): BelongsTo

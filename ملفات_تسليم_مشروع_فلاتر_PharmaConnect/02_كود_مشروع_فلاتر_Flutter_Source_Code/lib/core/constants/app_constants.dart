@@ -11,7 +11,13 @@ class AppConstants {
   static const bool useCloudBackend = false;
   static const String cloudBaseUrl = 'https://pharmaconnect-dso7.onrender.com/api/v1';
 
+  /// عنوان خادم يُحدد وقت البناء: flutter build apk --dart-define=API_BASE_URL=...
+  static const String _buildTimeBaseUrl = String.fromEnvironment('API_BASE_URL');
+
   static String get baseUrl {
+    if (_buildTimeBaseUrl.isNotEmpty) {
+      return _buildTimeBaseUrl;
+    }
     if (useCloudBackend) {
       return cloudBaseUrl;
     }

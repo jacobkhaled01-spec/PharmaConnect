@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/network/api_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/reservation_model.dart';
+import '../widgets/cancel_reservation_dialog.dart';
 import 'reservation_pass_screen.dart';
 
 class MyReservationsScreen extends StatefulWidget {
@@ -301,6 +302,13 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
                     icon: const Icon(Icons.qr_code, size: 16),
                     label: const Text('عرض التذكرة والباركود'),
                   ),
+                  if (item.status == 'pending' && !item.isCurrentlyExpired)
+                    TextButton.icon(
+                      style: TextButton.styleFrom(foregroundColor: PharmaTheme.statusDanger),
+                      onPressed: () => confirmAndCancelReservation(context, item),
+                      icon: const Icon(Icons.cancel_outlined, size: 16),
+                      label: const Text('إلغاء الحجز'),
+                    ),
                 ],
               ),
             ],

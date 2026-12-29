@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/network/api_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/reservation_model.dart';
+import '../widgets/cancel_reservation_dialog.dart';
 import '../widgets/pharmacy_route_map_widget.dart';
 
 class ReservationPassScreen extends StatefulWidget {
@@ -22,6 +23,7 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
   Timer? _timer;
   Timer? _pollTimer;
   bool _isRefreshing = false;
+  bool _isCancelling = false;
 
   @override
   void initState() {
@@ -56,27 +58,11 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
 
   Future<void> _checkServerStatus() async {
     final prevStatus = _reservation.status;
-    final isLocalMockCode = RegExp(r'^RES-\d+$').hasMatch(_reservation.reservationCode);
 
     ReservationModel? fresh;
     try {
       fresh = await ApiService().getReservationDetails(_reservation.reservationCode);
     } catch (_) {}
-
-    // فقط إذا كان الرمز محلياً مؤقتاً (Mock) وفشل الاستعلام المباشر، نبحث في قائمة الحجوزات عن الحجز الحقيقي المقابل
-    if (fresh == null && isLocalMockCode) {
-      try {
-        final myReservations = await ApiService().getMyReservations();
-        for (final r in myReservations) {
-          final matchesPharmacy = (r.pharmacy.id == _reservation.pharmacy.id) ||
-              (r.pharmacy.name.trim() == _reservation.pharmacy.name.trim());
-          if (matchesPharmacy && r.createdAt != null && DateTime.now().difference(r.createdAt!).inMinutes < 10) {
-            fresh = r;
-            break;
-          }
-        }
-      } catch (_) {}
-    }
 
     if (fresh != null && mounted) {
       // حماية صارمة ومطلقة: رمز الحجز ثابت تماماً للتذكرة الحالية ولا يتغير أبداً
@@ -119,6 +105,23 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
         _timer?.cancel();
         _pollTimer?.cancel();
       }
+    }
+  }
+
+  Future<void> _cancelReservation() async {
+    setState(() => _isCancelling = true);
+    final cancelled = await confirmAndCancelReservation(context, _reservation);
+    if (!mounted) return;
+    setState(() {
+      _isCancelling = false;
+      if (cancelled != null) {
+        _reservation = cancelled;
+        _remainingSeconds = 0;
+      }
+    });
+    if (cancelled != null) {
+      _timer?.cancel();
+      _pollTimer?.cancel();
     }
   }
 
@@ -668,9 +671,27 @@ class _ReservationPassScreenState extends State<ReservationPassScreen> {
             // ==================== خريطة المسار المباشر الحقيقية ====================
             PharmacyRouteMapWidget(
               pharmacy: _reservation.pharmacy,
-              initialDistanceKm: 1.2,
             ),
             const SizedBox(height: 24),
+
+            // إلغاء الحجز النشط
+            if (status == 'pending' && !isExpired) ...[
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 50),
+                  foregroundColor: PharmaTheme.statusDanger,
+                  side: const BorderSide(color: PharmaTheme.statusDanger),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                onPressed: _isCancelling ? null : _cancelReservation,
+                icon: const Icon(Icons.cancel_outlined, size: 18),
+                label: Text(
+                  _isCancelling ? 'جارٍ الإلغاء...' : 'إلغاء الحجز',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
 
             // زر العودة والإنهاء
             ElevatedButton.icon(

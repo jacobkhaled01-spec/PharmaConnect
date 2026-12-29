@@ -334,10 +334,10 @@ SwitchListTile(
 | **POST** | `/api/v1/reservations` | `Bearer Token` | `{"pharmacy_medicine_id": 1, ...}` | حجز دواء بقفل التزامن والـ TTL |
 | **GET** | `/api/v1/reservations/my` | `Bearer Token` | لا يوجد | استرجاع كافة حجوزات المريض المسجل |
 | **GET** | `/api/v1/reservations/{code}` | `Accept: application/json` | `codeOrId` في الرابط | الاستعلام عن تذكرة وتحديث حالتها |
-| **POST** | `/api/v1/reservations/{id}/cancel` | `Bearer Token` | معرف الحجز في الرابط | إلغاء الحجز وإعادة الكميات للمخزون |
-| **POST** | `/api/v1/partner/inventory/sync` | `X-Pharmacy-Id: 1` | `{"items": [{"medicine_id": 1, ...}]}` | مزامنة جماعية لمخزون الصيدلية (B2B) |
-| **POST** | `/api/v1/partner/inventory/update-item` | `X-Pharmacy-Id: 1` | `{"medicine_id": 1, "quantity": 10}` | تحديث فوري لصنف واحد من الكاشير |
-| **POST** | `/api/v1/partner/reservations/{id}/fulfill` | `X-Pharmacy-Id: 1` | معرف الحجز في الرابط | تأكيد تسليم الدواء بماسح الباركود |
+| **POST** | `/api/v1/reservations/{id}/cancel` | `Bearer Token` أو رمز الحجز للزائر | معرف الحجز في الرابط و `reservation_code` | إلغاء الحجز وإعادة الكميات للمخزون |
+| **POST** | `/api/v1/partner/inventory/sync` | `X-Api-Key: pck_...` | `{"items": [{"medicine_id": 1, ...}]}` | مزامنة جماعية لمخزون الصيدلية (B2B) |
+| **POST** | `/api/v1/partner/inventory/update-item` | `X-Api-Key: pck_...` | `{"medicine_id": 1, "quantity": 10}` | تحديث فوري لصنف واحد من الكاشير |
+| **POST** | `/api/v1/partner/reservations/{id}/fulfill` | `X-Api-Key: pck_...` | معرف الحجز في الرابط | تأكيد تسليم الدواء بماسح الباركود |
 
 ---
 
@@ -381,7 +381,7 @@ SwitchListTile(
 * **إجابة البرق:** "ودجت `StatelessWidget` لا تملك حالة متغيرة ويتم بناؤها مرة واحدة (مثل بطاقة عرض نصية)، بينما ودجت `StatefulWidget` تملك كائن حالة `State` يعاد بناؤه تفاعلياً بواسطة `setState()` استجابة لمدخلات المستخدم أو وصول بيانات الشبكة."
 
 ### س13: كيف تتكامل أنظمة الصيدليات المحاسبية الخارجية مع نظامكم؟
-* **إجابة البرق:** "عبر بوابة **B2B Partner API**؛ حيث يرسل نظام الصيدلية طلب `POST /api/v1/partner/inventory/sync` برمز الصيدلية لتحديث الكميات والأسعار آلياً دون الحاجة لتدخل الصيدلي يدوياً."
+* **إجابة البرق:** "عبر بوابة **B2B Partner API**؛ حيث يرسل نظام الصيدلية طلب `POST /api/v1/partner/inventory/sync` بمفتاح الصيدلية السري (`X-Api-Key`) لتحديث الكميات والأسعار آلياً دون الحاجة لتدخل الصيدلي يدوياً."
 
 ### س14: كيف تم تطبيق الثيم الليلي (Dark Mode) في فلاتر؟
 * **إجابة البرق:** "عبر كلاس `AppTheme` الذي يعرف `ThemeData.light()` و `ThemeData.dark()` بألوان الزمرد والكحلي الطبي، مع مفتاح تبديل في القائمة الجانبية يستدعي تغيير النمط بسلاسة لحظية."
@@ -414,10 +414,10 @@ flutter test
 ### حسابات الدخول التجريبية الجاهزة للفحص الفوري:
 | الدور | البريد الإلكتروني | كلمة المرور | ملاحظات الاستخدام |
 | :--- | :--- | :--- | :--- |
-| **المريض (Flutter Client)** | `patient@pharmaconnect.ye` | `password` | يتوفر زر "تجربة سريعة" بالواجهة للدخول الفوري بنقرة واحدة |
-| **مشرف النظام (Web Portal)** | `admin@pharmaconnect.ye` | `password` | لوحة التحكم المركزية وإدارة مفاتيح الـ B2B API |
-| **صيدلية الشفاء (Web Portal)** | `shifa@pharmaconnect.ye` | `password` | استعراض المخزون وتأكيد الحجوزات الواردة |
-| **صيدلية الأمل (Web Portal)** | `amal@pharmaconnect.ye` | `password` | تعديل الأسعار والكميات وتحديث الوفرة |
+| **المريض (Flutter Client)** | `patient@pharmaconnect.ye` | `password123` | يتوفر زر "تجربة سريعة" بالواجهة للدخول الفوري بنقرة واحدة |
+| **مشرف النظام (Web Portal)** | `admin@pharmaconnect.ye` | `password123` | لوحة التحكم المركزية وإدارة مفاتيح الـ B2B API |
+| **صيدلية الشفاء (Web Portal)** | `shifa@pharmaconnect.ye` | `password123` | استعراض المخزون وتأكيد الحجوزات الواردة |
+| **صيدلية الأمل (Web Portal)** | `amal@pharmaconnect.ye` | `password123` | تعديل الأسعار والكميات وتحديث الوفرة |
 
 ---
 

@@ -13,6 +13,9 @@ use Illuminate\Support\Str;
 
 class ReservationService
 {
+    /** إعادة المحاولة عند تعارض الأقفال المؤقت بين طلبات متزامنة */
+    private const TRANSACTION_ATTEMPTS = 5;
+
     public function __construct(
         protected ReservationRepositoryInterface $reservationRepository
     ) {}
@@ -29,7 +32,13 @@ class ReservationService
         int $ttlMinutes = 30
     ): Reservation {
         return DB::transaction(function () use ($userId, $pharmacyMedicineId, $quantity, $ttlMinutes) {
-            // قفل الصف لمنع أي معاملة متزامنة أخرى من حجز نفس الكمية (Concurrency Control)
+            // خصم ذري مشروط بتوفر الكمية: قاعدة البيانات نفسها تمنع البيع الزائد، وكونه أول
+            // أمر في المعاملة يجعل الطلبات المتزامنة تنتظر دورها بدل أن تفشل بتعارض الأقفال
+            $deducted = PharmacyMedicine::where('id', $pharmacyMedicineId)
+                ->where('available_quantity', '>=', $quantity)
+                ->decrement('available_quantity', $quantity);
+
+            // قفل الصف حتى نهاية المعاملة (Concurrency Control)
             $stock = PharmacyMedicine::where('id', $pharmacyMedicineId)
                 ->lockForUpdate()
                 ->first();
@@ -38,12 +47,13 @@ class ReservationService
                 throw new Exception('عذراً، الصنف المطلوب غير موجود في مخزون هذه الصيدلية.');
             }
 
-            if ($stock->available_quantity < $quantity) {
+            if (! $deducted) {
                 throw new Exception("عذراً، الكمية المتوفرة حالياً ({$stock->available_quantity}) أقل من الكمية المطلوبة.");
             }
 
-            // خصم الكمية مؤقتاً من المخزون
-            $stock->decrement('available_quantity', $quantity);
+            if (! $stock->pharmacy->is_active || ! $stock->pharmacy->is_verified) {
+                throw new Exception('عذراً، هذه الصيدلية غير متاحة للحجز حالياً.');
+            }
 
             if ($stock->available_quantity === 0) {
                 $stock->update(['status' => 'out_of_stock']);
@@ -72,7 +82,7 @@ class ReservationService
             ]);
 
             return $reservation->load(['pharmacy', 'reservationItems.pharmacyMedicine.medicine']);
-        });
+        }, self::TRANSACTION_ATTEMPTS);
     }
 
     /**
@@ -100,56 +110,53 @@ class ReservationService
                 throw new Exception('لا يمكن تأكيد هذا الحجز نظراً لأنه بحالة: '.$reservation->status);
             }
 
+            if ($reservation->isExpired()) {
+                throw new Exception('انتهت مهلة هذا الحجز ولا يمكن تأكيد تسليمه.');
+            }
+
             $reservation->update([
                 'status' => 'completed',
                 'completed_at' => now(),
             ]);
 
             return $reservation;
-        });
+        }, self::TRANSACTION_ATTEMPTS);
     }
 
     /**
-     * إلغاء الحجز يدوياً من المريض أو الصيدلي وإعادة الكمية للمخزون
+     * إلغاء الحجز من صاحبه وإعادة الكمية للمخزون
+     *
+     * يُقبل الطلب إذا كان المستخدم هو صاحب الحجز، أو إذا أُرسل رمز الحجز الصحيح (حجز الزائر).
      *
      * @throws Exception
      */
-    public function cancelReservation(int $reservationId, ?int $userId = null): Reservation
+    public function cancelReservation(int $reservationId, ?int $userId, ?string $reservationCode = null): Reservation
     {
-        return DB::transaction(function () use ($reservationId, $userId) {
-            $query = Reservation::with('reservationItems.pharmacyMedicine')
+        return DB::transaction(function () use ($reservationId, $userId, $reservationCode) {
+            $reservation = Reservation::with('reservationItems')
                 ->where('id', $reservationId)
-                ->lockForUpdate();
+                ->lockForUpdate()
+                ->first();
 
-            if ($userId !== null) {
-                $query->where('user_id', $userId);
-            }
+            $isOwner = $reservation && $userId !== null && $reservation->user_id === $userId;
+            $hasCode = $reservation && $reservationCode !== null
+                && hash_equals($reservation->reservation_code, $reservationCode);
 
-            $reservation = $query->first();
-
-            if (! $reservation) {
+            if (! $isOwner && ! $hasCode) {
                 throw new Exception('الحجز غير موجود.');
             }
 
-            if ($reservation->status !== 'pending') {
+            if ($reservation->status !== 'pending' || $reservation->isExpired()) {
                 throw new Exception('لا يمكن إلغاء الحجز في حالته الحالية.');
             }
 
             // استعادة الكميات إلى المخزون
-            foreach ($reservation->reservationItems as $item) {
-                $stock = $item->pharmacyMedicine;
-                if ($stock) {
-                    $stock->increment('available_quantity', $item->quantity);
-                    if ($stock->available_quantity > 0) {
-                        $stock->update(['status' => 'available']);
-                    }
-                }
-            }
+            $reservation->restoreStock();
 
             $reservation->update(['status' => 'cancelled']);
 
             return $reservation;
-        });
+        }, self::TRANSACTION_ATTEMPTS);
     }
 
     public function getUserReservations(int $userId): Collection

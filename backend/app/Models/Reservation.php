@@ -52,6 +52,26 @@ class Reservation extends Model
         return $this->reservationItems();
     }
 
+    /**
+     * إعادة كميات الحجز إلى المخزون وتحديث حالة التوفر.
+     * يجب استدعاؤها داخل معاملة قاعدة بيانات بعد قفل سجل الحجز.
+     */
+    public function restoreStock(): void
+    {
+        foreach ($this->reservationItems as $item) {
+            $stock = PharmacyMedicine::whereKey($item->pharmacy_medicine_id)->lockForUpdate()->first();
+            if (! $stock) {
+                continue;
+            }
+
+            $quantity = $stock->available_quantity + $item->quantity;
+            $stock->update([
+                'available_quantity' => $quantity,
+                'status' => $quantity <= 5 ? 'low_stock' : 'available',
+            ]);
+        }
+    }
+
     public function isExpired(): bool
     {
         return $this->status === 'pending' && $this->expires_at->isPast();

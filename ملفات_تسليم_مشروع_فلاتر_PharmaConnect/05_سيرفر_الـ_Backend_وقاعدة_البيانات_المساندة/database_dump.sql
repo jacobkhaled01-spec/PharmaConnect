@@ -125,7 +125,7 @@ CREATE UNIQUE INDEX "reservations_reservation_code_unique" on "reservations" ("r
 CREATE INDEX "reservations_status_index" on "reservations" ("status");
 CREATE INDEX "reservations_expires_at_index" on "reservations" ("expires_at");
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('migrations',10);
+INSERT INTO "sqlite_sequence" VALUES('migrations',11);
 INSERT INTO "sqlite_sequence" VALUES('users',9);
 INSERT INTO "sqlite_sequence" VALUES('pharmacies',2);
 INSERT INTO "sqlite_sequence" VALUES('categories',3);
@@ -134,4 +134,7 @@ INSERT INTO "sqlite_sequence" VALUES('pharmacy_medicines',6);
 INSERT INTO "sqlite_sequence" VALUES('reservations',14);
 INSERT INTO "sqlite_sequence" VALUES('reservation_items',14);
 INSERT INTO "sqlite_sequence" VALUES('personal_access_tokens',20);
+ALTER TABLE "pharmacies" ADD COLUMN "api_key_hash" varchar;
+CREATE UNIQUE INDEX "pharmacies_api_key_hash_unique" on "pharmacies" ("api_key_hash");
+INSERT INTO "migrations" VALUES(11,'2026_12_29_000001_add_api_key_hash_to_pharmacies_table',2);
 COMMIT;

@@ -74,7 +74,7 @@ class _MedicineCardWidgetState extends State<MedicineCardWidget> with CurrencyFo
           price: widget.item.price,
           pharmacyName: widget.item.pharmacy.name,
           pharmacyPhone: widget.item.pharmacy.phone,
-          isAvailable: widget.item.status == 'available' && widget.item.availableQuantity > 0,
+          isAvailable: widget.item.isReservable,
           notes: widget.item.medicine.isPrescriptionRequired ? 'يتطلب وصفة طبية' : 'متوفر للشراء المباشر',
           savedAt: DateTime.now().toIso8601String(),
         );
@@ -117,7 +117,7 @@ class _MedicineCardWidgetState extends State<MedicineCardWidget> with CurrencyFo
   Widget build(BuildContext context) {
     final isDark = ThemeController().isDarkMode;
     final item = widget.item;
-    final isAvailable = item.status == 'available' && item.availableQuantity > 0;
+    final isAvailable = item.isReservable;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

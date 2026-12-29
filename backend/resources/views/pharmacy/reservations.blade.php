@@ -101,6 +101,8 @@
                                     <span class="badge badge-success">تم التسليم والمحاسبة</span>
                                 @elseif($res->status === 'expired')
                                     <span class="badge badge-danger">ملغي (انتهاء المهلة)</span>
+                                @elseif($res->status === 'cancelled')
+                                    <span class="badge badge-danger">ألغاه المريض</span>
                                 @else
                                     <span class="badge badge-danger">{{ $res->status }}</span>
                                 @endif
@@ -114,7 +116,7 @@
                                         </button>
                                     </form>
                                 @else
-                                    <span style="color: var(--text-muted); font-size: 0.85rem;">مكتمل</span>
+                                    <span style="color: var(--text-muted); font-size: 0.85rem;">{{ $res->status === 'completed' ? 'مكتمل' : '-' }}</span>
                                 @endif
                             </td>
                         </tr>

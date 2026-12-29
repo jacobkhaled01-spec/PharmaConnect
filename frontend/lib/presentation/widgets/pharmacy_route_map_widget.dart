@@ -8,13 +8,11 @@ import '../../data/models/medicine_search_model.dart';
 class PharmacyRouteMapWidget extends StatefulWidget {
   final PharmacyInfo pharmacy;
   final double? distanceKm;
-  final double? initialDistanceKm;
 
   const PharmacyRouteMapWidget({
     super.key,
     required this.pharmacy,
     this.distanceKm,
-    this.initialDistanceKm,
   });
 
   @override
@@ -44,9 +42,13 @@ class _PharmacyRouteMapWidgetState extends State<PharmacyRouteMapWidget> {
     return ((1.0 - (log(tan(latRad) + 1.0 / cos(latRad)) / pi)) / 2.0 * (1 << zoom)).floor();
   }
 
-  Future<void> _openGoogleMapsRoute(double userLat, double userLng, double destLat, double destLng) async {
+  Future<void> _openGoogleMapsRoute(double destLat, double destLng) async {
+    // دون موقع معروف نترك تحديد نقطة الانطلاق لتطبيق الخرائط نفسه
+    final origin = _locationService.hasLocation
+        ? '&origin=${_locationService.userLat},${_locationService.userLng}'
+        : '';
     final uri = Uri.parse(
-      'https://www.google.com/maps/dir/?api=1&origin=$userLat,$userLng&destination=$destLat,$destLng&travelmode=driving',
+      'https://www.google.com/maps/dir/?api=1$origin&destination=$destLat,$destLng&travelmode=driving',
     );
 
     try {
@@ -72,16 +74,15 @@ class _PharmacyRouteMapWidgetState extends State<PharmacyRouteMapWidget> {
     return ListenableBuilder(
       listenable: _locationService,
       builder: (context, _) {
-        final userLat = _locationService.userLat;
-        final userLng = _locationService.userLng;
         final isLocating = _locationService.isLocating;
 
         // حساب المسافة الحقيقية الدقيقة
-        final calculatedDist = _locationService.calculateDistance(destLat, destLng);
-        final distanceKm = calculatedDist > 0 ? calculatedDist : (widget.distanceKm ?? widget.initialDistanceKm ?? 1.2);
+        // لا تُعرض مسافة ما دام موقع المريض غير معروف
+        final distanceKm = _locationService.distanceTo(destLat, destLng) ?? widget.distanceKm;
+        final distanceLabel = distanceKm == null ? 'غير محددة' : '$distanceKm كم';
 
-        final drivingMinutes = (distanceKm * 3.5).clamp(2, 60).ceil();
-        final walkingMinutes = (distanceKm * 12).clamp(5, 180).ceil();
+        final drivingMinutes = distanceKm == null ? '-' : '${max(2, (distanceKm * 3.5).ceil())}';
+        final walkingMinutes = distanceKm == null ? '-' : '${max(5, (distanceKm * 12).ceil())}';
 
         // حساب بلاطات الخريطة الحقيقية لصنعاء عند مستوى تقريب 15
         const zoom = 15;
@@ -159,7 +160,7 @@ class _PharmacyRouteMapWidgetState extends State<PharmacyRouteMapWidget> {
                     const SizedBox(width: 8),
                     // شارة المسافة المحسوبة مع زر التحديث
                     InkWell(
-                      onTap: isLocating ? null : () => _locationService.fetchCurrentLocation(),
+                      onTap: isLocating ? null : () => _locationService.fetchCurrentLocation(overrideManual: true),
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -187,7 +188,7 @@ class _PharmacyRouteMapWidgetState extends State<PharmacyRouteMapWidget> {
                               ),
                             const SizedBox(width: 5),
                             Text(
-                              '$distanceKm كم',
+                              distanceLabel,
                               style: TextStyle(
                                 fontWeight: FontWeight.w900,
                                 color: isDark ? PharmaTheme.darkNeonGreen : PharmaTheme.primaryGreenDark,
@@ -340,7 +341,7 @@ class _PharmacyRouteMapWidgetState extends State<PharmacyRouteMapWidget> {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              '~ $drivingMinutes دقائق بالسيارة',
+                              distanceKm == null ? 'حدد موقعك لعرض المدة' : '~ $drivingMinutes دقائق بالسيارة',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
@@ -434,7 +435,7 @@ class _PharmacyRouteMapWidgetState extends State<PharmacyRouteMapWidget> {
                         _buildDivider(borderColor),
                         _buildMetric(Icons.directions_walk_rounded, '$walkingMinutes د', 'سيراً على الأقدام', textMainColor, textMutedColor),
                         _buildDivider(borderColor),
-                        _buildMetric(Icons.straighten_rounded, '$distanceKm كم', 'المسافة الجغرافية', textMainColor, textMutedColor),
+                        _buildMetric(Icons.straighten_rounded, distanceLabel, 'المسافة الجغرافية', textMainColor, textMutedColor),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -448,7 +449,7 @@ class _PharmacyRouteMapWidgetState extends State<PharmacyRouteMapWidget> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      onPressed: () => _openGoogleMapsRoute(userLat, userLng, destLat, destLng),
+                      onPressed: () => _openGoogleMapsRoute(destLat, destLng),
                       icon: const Icon(Icons.navigation_rounded, size: 20),
                       label: const Text(
                         'فتح الملاحة والتوجيه الحي (Google Maps)',

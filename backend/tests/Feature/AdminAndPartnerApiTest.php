@@ -69,7 +69,7 @@ class AdminAndPartnerApiTest extends TestCase
             ],
         ];
 
-        $response = $this->postJson('/api/v1/partner/inventory/sync', $payload);
+        $response = $this->postJson('/api/v1/partner/inventory/sync', $payload, ['X-Api-Key' => $pharmacy->regenerateApiKey()]);
 
         $response->assertStatus(200)
             ->assertJsonPath('success', true)
@@ -96,7 +96,7 @@ class AdminAndPartnerApiTest extends TestCase
             'price' => 1200.0,
         ];
 
-        $response = $this->postJson('/api/v1/partner/inventory/update-item', $payload);
+        $response = $this->postJson('/api/v1/partner/inventory/update-item', $payload, ['X-Api-Key' => $pharmacy->regenerateApiKey()]);
 
         $response->assertStatus(200)
             ->assertJsonPath('success', true)

@@ -9,6 +9,7 @@ use App\Models\PharmacyMedicine;
 use App\Models\Reservation;
 use App\Services\ReservationService;
 use Exception;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -111,19 +112,22 @@ class PharmacyInventoryController extends Controller
     }
 
     /**
-     * استعراض طلبات الحجز اللحظية الواردة للصيدلية أو لكافة الصيدليات للمشرف
+     * استعراض طلبات الحجز الواردة: للصيدلي حجوزات صيدليته، وللمشرف كافة الصيدليات
      */
     public function reservations(Request $request): View
     {
         $user = Auth::user();
-        $allPharmacies = Pharmacy::all();
-
         $isSuperAdmin = $user->isAdmin();
 
-        // إتاحة تصفية الحجوزات أو عرض الكل للصيدليات والمشرف
-        $defaultId = $user->pharmacy ? (string) $user->pharmacy->id : 'all';
-        $selectedPharmacyId = (string) $request->query('pharmacy_id', session('active_reservations_pharmacy_id', $defaultId));
-        session(['active_reservations_pharmacy_id' => $selectedPharmacyId]);
+        // عزل بيانات الصيدليات (NFR-SEC-03): الصيدلي يرى حجوزات صيدليته فقط، والتصفية للمشرف وحده
+        if ($isSuperAdmin) {
+            $allPharmacies = Pharmacy::all();
+            $selectedPharmacyId = (string) $request->query('pharmacy_id', session('active_reservations_pharmacy_id', 'all'));
+            session(['active_reservations_pharmacy_id' => $selectedPharmacyId]);
+        } else {
+            $allPharmacies = collect();
+            $selectedPharmacyId = (string) $this->getCurrentPharmacy()->id;
+        }
 
         if ($selectedPharmacyId === 'all' || empty($selectedPharmacyId)) {
             $pharmacy = (object) ['name' => 'كافة الصيدليات المشتركة', 'id' => 0];
@@ -131,7 +135,7 @@ class PharmacyInventoryController extends Controller
                 ->latest()
                 ->get();
         } else {
-            $pharmacy = Pharmacy::find((int) $selectedPharmacyId) ?? ($user->pharmacy ?? Pharmacy::firstOrFail());
+            $pharmacy = Pharmacy::findOrFail((int) $selectedPharmacyId);
             $reservations = $this->reservationService->getPharmacyReservations($pharmacy->id);
         }
 
@@ -144,15 +148,33 @@ class PharmacyInventoryController extends Controller
     public function confirmPickup(int $id): RedirectResponse
     {
         $user = Auth::user();
-        $pharmacyId = $user->pharmacy ? $user->pharmacy->id : 0;
+        // القيمة 0 تعني "أي صيدلية" وهي للمشرف فقط
+        $pharmacyId = $user->isAdmin() ? 0 : $this->getCurrentPharmacy()->id;
 
         try {
             $this->reservationService->confirmPickup($id, $pharmacyId);
 
             return back()->with('success', 'تم تأكيد تسليم الدواء للمريض بنجاح.');
+        } catch (QueryException $e) {
+            report($e);
+
+            return back()->withErrors(['error' => 'الخادم مشغول حالياً، يرجى المحاولة بعد لحظات.']);
         } catch (Exception $e) {
             return back()->withErrors(['error' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * توليد مفتاح الربط البرمجي لصيدلية المستخدم، ويُعرض مرة واحدة فقط
+     */
+    public function regenerateApiKey(): RedirectResponse
+    {
+        $pharmacy = Auth::user()->pharmacy;
+        abort_unless($pharmacy !== null, 403, 'توليد مفتاح الربط متاح لصاحب الصيدلية فقط.');
+
+        return back()
+            ->with('api_key', $pharmacy->regenerateApiKey())
+            ->with('success', 'تم توليد مفتاح ربط جديد وإبطال المفتاح السابق إن وجد.');
     }
 
     /**
@@ -164,6 +186,8 @@ class PharmacyInventoryController extends Controller
         if ($user->pharmacy) {
             return $user->pharmacy;
         }
+
+        abort_unless($user->isAdmin(), 403, 'لا توجد صيدلية مرتبطة بهذا الحساب.');
 
         // في حال كان مشرف عام، نرجع أول صيدلية كنموذج
         return Pharmacy::firstOrFail();

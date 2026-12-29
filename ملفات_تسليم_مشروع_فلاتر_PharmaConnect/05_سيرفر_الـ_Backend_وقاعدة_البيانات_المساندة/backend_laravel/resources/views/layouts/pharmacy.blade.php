@@ -279,6 +279,12 @@
             </div>
         @endif
 
+        @if(Auth::user()?->pharmacy && ! Auth::user()->pharmacy->is_verified)
+            <div class="alert" style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;">
+                ⏳ صيدليتك قيد المراجعة. لن تظهر للمرضى ولن تستقبل حجوزات حتى يعتمدها المشرف.
+            </div>
+        @endif
+
         @if($errors->any())
             <div class="alert alert-danger">
                 ⚠️ {{ $errors->first() }}

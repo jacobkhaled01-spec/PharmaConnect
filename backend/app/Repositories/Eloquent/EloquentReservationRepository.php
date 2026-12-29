@@ -37,8 +37,14 @@ class EloquentReservationRepository implements ReservationRepositoryInterface
      */
     public function expirePendingReservations(): int
     {
+        // فحص خفيف مفهرس يجنّب فتح معاملة وأقفال عند عدم وجود حجوزات منتهية
+        $hasExpired = Reservation::where('status', 'pending')->where('expires_at', '<=', now())->exists();
+        if (! $hasExpired) {
+            return 0;
+        }
+
         return DB::transaction(function () {
-            $expiredReservations = Reservation::with('reservationItems.pharmacyMedicine')
+            $expiredReservations = Reservation::with('reservationItems')
                 ->where('status', 'pending')
                 ->where('expires_at', '<=', now())
                 ->lockForUpdate()
@@ -47,21 +53,12 @@ class EloquentReservationRepository implements ReservationRepositoryInterface
             $count = 0;
             foreach ($expiredReservations as $reservation) {
                 // استرجاع الكمية إلى المخزون
-                foreach ($reservation->reservationItems as $item) {
-                    $stock = $item->pharmacyMedicine;
-                    if ($stock) {
-                        $stock->increment('available_quantity', $item->quantity);
-                        if ($stock->available_quantity > 0 && $stock->status === 'out_of_stock') {
-                            $stock->update(['status' => 'available']);
-                        }
-                    }
-                }
-
+                $reservation->restoreStock();
                 $reservation->update(['status' => 'expired']);
                 $count++;
             }
 
             return $count;
-        });
+        }, 5);
     }
 }

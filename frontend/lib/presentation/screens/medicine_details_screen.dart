@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../core/errors/app_exceptions.dart';
 import '../../core/network/api_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/medicine_search_model.dart';
+import '../../data/models/reservation_model.dart';
 import '../widgets/pharmacy_route_map_widget.dart';
 import 'reservation_pass_screen.dart';
 
@@ -46,16 +48,29 @@ class _MedicineDetailsScreenState extends State<MedicineDetailsScreen> {
       _isLoading = true;
     });
 
-    final reservation = await ApiService().createReservation(
-      stockId: widget.item.stockId,
-      quantity: _quantity,
-      ttlMinutes: 30,
-      patientName: _nameController.text.trim(),
-      patientPhone: _phoneController.text.trim(),
-      pharmacy: widget.item.pharmacy,
-      medicine: widget.item.medicine,
-      unitPrice: widget.item.price,
-    );
+    final ReservationModel reservation;
+    try {
+      reservation = await ApiService().createReservation(
+        stockId: widget.item.stockId,
+        pharmacyId: widget.item.pharmacy.id,
+        quantity: _quantity,
+        ttlMinutes: 30,
+        patientName: _nameController.text.trim(),
+        patientPhone: _phoneController.text.trim(),
+      );
+    } on AppException catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.message),
+          backgroundColor: PharmaTheme.statusDanger,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 6),
+        ),
+      );
+      return;
+    }
 
     if (mounted) {
       setState(() {
@@ -219,7 +234,7 @@ class _MedicineDetailsScreenState extends State<MedicineDetailsScreen> {
             // خريطة المسار المباشر من موقع المريض إلى الصيدلية
             PharmacyRouteMapWidget(
               pharmacy: pharma,
-              distanceKm: widget.item.distanceKm ?? 1.2,
+              distanceKm: widget.item.distanceKm,
             ),
             const SizedBox(height: 20),
 

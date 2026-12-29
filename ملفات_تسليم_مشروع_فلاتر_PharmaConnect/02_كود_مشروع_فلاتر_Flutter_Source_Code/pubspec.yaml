@@ -43,6 +43,12 @@ dependencies:
   path: ^1.9.0
   sqflite_common_ffi: 2.3.3
   sqflite_common_ffi_web: ^0.4.3+1
+  # تحديد الموقع (GPS) للهاتف والويب. لا نستخدم الحزمة الجامعة geolocator لأنها تضيف
+  # مكوناً أصلياً إلى نسخة Windows، وهي لا تحتاجه (تستخدم الموقع التقريبي أو المدينة المختارة)
+  geolocator_android: ^5.2.1
+  geolocator_apple: ^2.4.4
+  geolocator_web: ^4.0.0
+  geolocator_platform_interface: ^4.4.1
 
 dev_dependencies:
   flutter_test:
