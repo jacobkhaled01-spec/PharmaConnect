@@ -32,6 +32,9 @@ class MedicineSearchItem {
     );
   }
 
+  /// قابل للحجز: الكمية القليلة (low_stock) متوفرة أيضاً، والممنوع هو النافد فقط
+  bool get isReservable => status != 'out_of_stock' && availableQuantity > 0;
+
   MedicineSearchItem copyWith({
     int? stockId,
     MedicineInfo? medicine,

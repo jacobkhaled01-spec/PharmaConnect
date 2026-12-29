@@ -1,7 +1,11 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/widgets.dart';
+import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
 import 'package:http/http.dart' as http;
+
+/// مصدر موقع المريض الحالي، من الأدق إلى المجهول
+enum LocationSource { gps, manual, network, unknown }
 
 /// خدمة إدارة الموقع الجغرافي الفعلي للعميل وحساب المسافات الحقيقية
 class LocationService extends ChangeNotifier {
@@ -9,16 +13,17 @@ class LocationService extends ChangeNotifier {
   factory LocationService() => _instance;
   LocationService._internal();
 
-  // الإحداثيات الافتراضية المعتمدة (صنعاء، اليمن - شارع حدة)
+  // مركز افتراضي لعرض الخريطة فقط، ولا يُستخدم لحساب المسافة ما دام الموقع غير معروف
   double _userLat = 15.3350;
   double _userLng = 44.1950;
-  String _currentCity = 'صنعاء، اليمن';
-  String _locationName = 'موقعي الفعلي (صنعاء)';
+  LocationSource _source = LocationSource.unknown;
+  String _locationName = 'الموقع غير محدد';
   bool _isLocating = false;
 
   double get userLat => _userLat;
   double get userLng => _userLng;
-  String get currentCity => _currentCity;
+  LocationSource get source => _source;
+  bool get hasLocation => _source != LocationSource.unknown;
   String get locationName => _locationName;
   bool get isLocating => _isLocating;
 
@@ -30,66 +35,107 @@ class LocationService extends ChangeNotifier {
     });
   }
 
-  /// جلب الإحداثيات الحقيقية الفعلية لجهاز العميل عبر خدمة تحديد الموقع الجغرافي بالـ IP / الشبكة
-  Future<void> fetchCurrentLocation() async {
+  /// تحديد موقع المريض: GPS أولاً (REQ-SRCH-02)، ثم موقع تقريبي من عنوان الشبكة.
+  /// المدينة التي اختارها المستخدم يدوياً لا تُستبدل إلا عند تمرير [overrideManual].
+  Future<void> fetchCurrentLocation({bool overrideManual = false}) async {
+    if (_isLocating || (_source == LocationSource.manual && !overrideManual)) return;
     _isLocating = true;
     _safeNotify();
 
     try {
-      final response = await http
-          .get(Uri.parse('https://ipapi.co/json/'))
-          .timeout(const Duration(seconds: 4));
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        if (data['latitude'] != null && data['longitude'] != null) {
-          _userLat = (data['latitude'] as num).toDouble();
-          _userLng = (data['longitude'] as num).toDouble();
-          final city = data['city'] ?? 'صنعاء';
-          final country = data['country_name'] ?? 'اليمن';
-          _currentCity = '$city، $country';
-          _locationName = 'موقعي الفعلي ($city)';
-        }
+      if (!await _locateByGps() && _source != LocationSource.gps) {
+        await _locateByNetwork();
       }
-    } catch (_) {
-      // استخدام إحداثيات صنعاء الحقيقية كخيار افتراضي متين
-      _userLat = 15.3350;
-      _userLng = 44.1950;
     } finally {
       _isLocating = false;
       _safeNotify();
     }
   }
 
-  /// تعيين موقع العميل يدوياً (مثلاً عند اختيار مدينة من القائمة)
-  void setManualLocation(double lat, double lng, String cityName) {
+  Future<bool> _locateByGps() async {
+    try {
+      final geolocator = GeolocatorPlatform.instance;
+      if (!await geolocator.isLocationServiceEnabled()) return false;
+
+      var permission = await geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await geolocator.requestPermission();
+      }
+      if (permission != LocationPermission.always && permission != LocationPermission.whileInUse) {
+        return false;
+      }
+
+      final position = await geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 10),
+        ),
+      );
+      _set(position.latitude, position.longitude, LocationSource.gps, 'موقعي الحالي (GPS)');
+      return true;
+    } catch (_) {
+      // الجهاز لا يدعم GPS (مثل نسخة سطح المكتب) أو انتهت مهلة التحديد
+      return false;
+    }
+  }
+
+  Future<void> _locateByNetwork() async {
+    try {
+      final response = await http
+          .get(Uri.parse('https://ipapi.co/json/'))
+          .timeout(const Duration(seconds: 4));
+      if (response.statusCode != 200) return;
+
+      final data = json.decode(utf8.decode(response.bodyBytes));
+      if (data['latitude'] is num && data['longitude'] is num) {
+        _set(
+          (data['latitude'] as num).toDouble(),
+          (data['longitude'] as num).toDouble(),
+          LocationSource.network,
+          'موقع تقريبي (${data['city'] ?? 'حسب الشبكة'})',
+        );
+      }
+    } catch (_) {
+      // يبقى الموقع غير محدد، ولا نفترض موقعاً لا نعرفه
+    }
+  }
+
+  void _set(double lat, double lng, LocationSource source, String name) {
     _userLat = lat;
     _userLng = lng;
-    _currentCity = cityName;
-    _locationName = 'موقعي المختار ($cityName)';
+    _source = source;
+    _locationName = name;
+  }
+
+  /// تعيين موقع العميل يدوياً (مثلاً عند اختيار مدينة من القائمة)
+  void setManualLocation(double lat, double lng, String cityName) {
+    _set(lat, lng, LocationSource.manual, cityName);
     notifyListeners();
   }
 
-  /// حساب المسافة الحقيقية الدقيقة بصيغة Haversine بين موقع العميل والصيدلية (بالكيلومتر)
-  double calculateDistance(double destLat, double destLng) {
+  /// المسافة من موقع العميل بالكيلومتر، أو null إذا كان موقعه غير معروف
+  double? distanceTo(double destLat, double destLng) =>
+      hasLocation ? distanceBetween(_userLat, _userLng, destLat, destLng) : null;
+
+  /// حساب المسافة بصيغة Haversine بين نقطتين (بالكيلومتر)
+  static double distanceBetween(double lat1, double lng1, double lat2, double lng2) {
     const double earthRadiusKm = 6371.0;
 
-    final double dLat = _degreesToRadians(destLat - _userLat);
-    final double dLng = _degreesToRadians(destLng - _userLng);
+    final double dLat = _degreesToRadians(lat2 - lat1);
+    final double dLng = _degreesToRadians(lng2 - lng1);
 
     final double a = sin(dLat / 2) * sin(dLat / 2) +
-        cos(_degreesToRadians(_userLat)) *
-            cos(_degreesToRadians(destLat)) *
+        cos(_degreesToRadians(lat1)) *
+            cos(_degreesToRadians(lat2)) *
             sin(dLng / 2) *
             sin(dLng / 2);
 
     final double c = 2 * atan2(sqrt(a), sqrt(1 - a));
-    final double dist = earthRadiusKm * c;
 
-    return (dist * 10).roundToDouble() / 10; // تقريب لأقرب 100 متر
+    return (earthRadiusKm * c * 10).roundToDouble() / 10; // تقريب لأقرب 100 متر
   }
 
-  double _degreesToRadians(double degrees) {
+  static double _degreesToRadians(double degrees) {
     return degrees * (pi / 180.0);
   }
 }

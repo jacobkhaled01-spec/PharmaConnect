@@ -17,13 +17,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // كلمة مرور المشرف والصيدليات: تُضبط في الخادم المنشور عبر SEED_PASSWORD لأن القيمة الافتراضية معلنة
+        $seedPassword = config('app.seed_password');
+
         // 1. إنشاء المشرف العام (Super Admin)
         User::create([
             'name' => 'مشرف النظام المركزي',
             'email' => 'admin@pharmaconnect.ye',
             'phone' => '+967770000001',
             'role' => 'admin',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make($seedPassword),
         ]);
 
         // 2. إنشاء مستخدمين صيدليات (Pharmacists)
@@ -32,7 +35,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'shifa@pharmaconnect.ye',
             'phone' => '+967771111111',
             'role' => 'pharmacy',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make($seedPassword),
         ]);
 
         $pharmaUser2 = User::create([
@@ -40,7 +43,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'amal@pharmaconnect.ye',
             'phone' => '+967772222222',
             'role' => 'pharmacy',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make($seedPassword),
         ]);
 
         // 3. إنشاء مريض تجريبي (Patient)

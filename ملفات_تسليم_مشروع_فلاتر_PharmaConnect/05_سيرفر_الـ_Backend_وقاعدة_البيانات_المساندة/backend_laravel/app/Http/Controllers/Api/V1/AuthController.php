@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -113,23 +114,19 @@ class AuthController extends Controller
      */
     public function updateProfile(Request $request): JsonResponse
     {
+        // الهوية تؤخذ من رمز الدخول فقط (auth:sanctum)، ولا تُقبل من جسم الطلب إطلاقاً
         $user = $request->user();
-
-        if (! $user && $request->has('email')) {
-            $user = User::where('email', $request->email)->first();
-        }
-
-        if (! $user) {
-            return response()->json([
-                'success' => false,
-                'message' => 'المستخدم غير مصرح له أو غير مسجل الدخول.',
-            ], 401);
-        }
 
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255',
-            'phone' => 'nullable|string|max:20',
+            'phone' => ['nullable', 'string', 'max:20', Rule::unique('users', 'phone')->ignore($user->id)],
             'password' => 'nullable|string|min:6',
+            'current_password' => 'required_with:password|nullable|current_password:sanctum',
+        ], [
+            'phone.unique' => 'رقم الهاتف هذا مسجل مسبقاً لحساب آخر.',
+            'password.min' => 'يجب ألا تقل كلمة المرور عن 6 أحرف أو أرقام.',
+            'current_password.required_with' => 'يرجى إدخال كلمة المرور الحالية لتغييرها.',
+            'current_password.current_password' => 'كلمة المرور الحالية غير صحيحة.',
         ]);
 
         if (isset($validated['name'])) {

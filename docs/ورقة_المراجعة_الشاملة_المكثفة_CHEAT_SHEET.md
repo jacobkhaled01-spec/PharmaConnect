@@ -414,10 +414,10 @@ flutter test
 ### حسابات الدخول التجريبية الجاهزة للفحص الفوري:
 | الدور | البريد الإلكتروني | كلمة المرور | ملاحظات الاستخدام |
 | :--- | :--- | :--- | :--- |
-| **المريض (Flutter Client)** | `patient@pharmaconnect.ye` | `password` | يتوفر زر "تجربة سريعة" بالواجهة للدخول الفوري بنقرة واحدة |
-| **مشرف النظام (Web Portal)** | `admin@pharmaconnect.ye` | `password` | لوحة التحكم المركزية وإدارة مفاتيح الـ B2B API |
-| **صيدلية الشفاء (Web Portal)** | `shifa@pharmaconnect.ye` | `password` | استعراض المخزون وتأكيد الحجوزات الواردة |
-| **صيدلية الأمل (Web Portal)** | `amal@pharmaconnect.ye` | `password` | تعديل الأسعار والكميات وتحديث الوفرة |
+| **المريض (Flutter Client)** | `patient@pharmaconnect.ye` | `password123` | يتوفر زر "تجربة سريعة" بالواجهة للدخول الفوري بنقرة واحدة |
+| **مشرف النظام (Web Portal)** | `admin@pharmaconnect.ye` | `password123` | لوحة التحكم المركزية وإدارة مفاتيح الـ B2B API |
+| **صيدلية الشفاء (Web Portal)** | `shifa@pharmaconnect.ye` | `password123` | استعراض المخزون وتأكيد الحجوزات الواردة |
+| **صيدلية الأمل (Web Portal)** | `amal@pharmaconnect.ye` | `password123` | تعديل الأسعار والكميات وتحديث الوفرة |
 
 ---
 

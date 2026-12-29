@@ -7,24 +7,24 @@ use App\Models\Medicine;
 use App\Models\Pharmacy;
 use App\Models\PharmacyMedicine;
 use App\Models\Reservation;
+use App\Services\ReservationService;
+use Exception;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PartnerIntegrationApiController extends Controller
 {
+    public function __construct(
+        protected ReservationService $reservationService
+    ) {}
+
     /**
-     * التحقق من هوية الصيدلية ومفتاح الربط البرمجي
+     * الصيدلية المالكة لمفتاح الربط، وقد تحقق منها AuthenticatePartnerPharmacy مسبقاً
      */
-    private function resolvePharmacy(Request $request): ?Pharmacy
+    private function pharmacy(Request $request): Pharmacy
     {
-        // دعم التحقق عبر Header مخصص أو المعرف المباشر
-        $pharmacyId = $request->header('X-Pharmacy-Id', $request->input('pharmacy_id'));
-
-        if (! $pharmacyId) {
-            return null;
-        }
-
-        return Pharmacy::where('id', $pharmacyId)->where('is_active', true)->first();
+        return $request->attributes->get('partner_pharmacy');
     }
 
     /**
@@ -33,14 +33,7 @@ class PartnerIntegrationApiController extends Controller
      */
     public function syncInventory(Request $request): JsonResponse
     {
-        $pharmacy = $this->resolvePharmacy($request);
-
-        if (! $pharmacy) {
-            return response()->json([
-                'success' => false,
-                'message' => 'تعذر التحقق من هوية الصيدلية أو الصيدلية غير مفعلة.',
-            ], 403);
-        }
+        $pharmacy = $this->pharmacy($request);
 
         $validated = $request->validate([
             'items' => 'required|array|min:1',
@@ -105,14 +98,7 @@ class PartnerIntegrationApiController extends Controller
      */
     public function updateItem(Request $request): JsonResponse
     {
-        $pharmacy = $this->resolvePharmacy($request);
-
-        if (! $pharmacy) {
-            return response()->json([
-                'success' => false,
-                'message' => 'بيانات الصيدلية غير مصرح بها.',
-            ], 403);
-        }
+        $pharmacy = $this->pharmacy($request);
 
         $validated = $request->validate([
             'medicine_id' => 'required|exists:medicines,id',
@@ -157,14 +143,10 @@ class PartnerIntegrationApiController extends Controller
      */
     public function getReservations(Request $request): JsonResponse
     {
-        $pharmacy = $this->resolvePharmacy($request);
-
-        if (! $pharmacy) {
-            return response()->json(['success' => false, 'message' => 'الصيدلية غير مصرح بها.'], 403);
-        }
+        $pharmacy = $this->pharmacy($request);
 
         $reservations = Reservation::where('pharmacy_id', $pharmacy->id)
-            ->with(['items.pharmacyMedicine.medicine', 'user'])
+            ->with(['items.pharmacyMedicine.medicine', 'user:id,name,phone'])
             ->latest()
             ->take(50)
             ->get();
@@ -182,25 +164,27 @@ class PartnerIntegrationApiController extends Controller
      */
     public function fulfillReservation(Request $request, int $id): JsonResponse
     {
-        $pharmacy = $this->resolvePharmacy($request);
+        $pharmacy = $this->pharmacy($request);
 
-        if (! $pharmacy) {
-            return response()->json(['success' => false, 'message' => 'الصيدلية غير مصرح بها.'], 403);
-        }
+        Reservation::where('pharmacy_id', $pharmacy->id)->findOrFail($id);
 
-        $reservation = Reservation::where('id', $id)
-            ->where('pharmacy_id', $pharmacy->id)
-            ->firstOrFail();
+        // الخدمة نفسها المستخدمة في البوابة، فلا يُسلَّم حجز منتهٍ أو ملغي أو مُسلَّم سابقاً
+        try {
+            $reservation = $this->reservationService->confirmPickup($id, $pharmacy->id);
+        } catch (QueryException $e) {
+            // لا تُكشف تفاصيل قاعدة البيانات للعميل
+            report($e);
 
-        if ($reservation->status === 'completed') {
             return response()->json([
                 'success' => false,
-                'message' => 'هذا الحجز تم تسليمه مسبقاً.',
+                'message' => 'الخادم مشغول حالياً، يرجى المحاولة بعد لحظات.',
+            ], 503);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
             ], 400);
         }
-
-        $reservation->status = 'completed';
-        $reservation->save();
 
         return response()->json([
             'success' => true,

@@ -32,4 +32,7 @@ php artisan view:cache
 PORT=${PORT:-10000}
 echo "🚀 السيرفر يعمل الآن بنجاح على المنفذ: $PORT"
 
+# مجدول المهام: يلغي الحجوزات المنتهية كل دقيقة
+php artisan schedule:work &
+
 exec php artisan serve --host=0.0.0.0 --port=$PORT

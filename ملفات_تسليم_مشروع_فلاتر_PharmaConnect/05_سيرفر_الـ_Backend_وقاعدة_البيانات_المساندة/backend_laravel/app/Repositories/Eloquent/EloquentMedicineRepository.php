@@ -47,14 +47,15 @@ class EloquentMedicineRepository implements MedicineRepositoryInterface
                 );
             }
 
-            $item->distance_km = $distance ? round($distance, 2) : 0.0;
+            // تبقى null عند جهل موقع المريض، حتى لا تظهر المسافة صفراً
+            $item->distance_km = $distance !== null ? round($distance, 2) : null;
 
             return $item;
         })
             ->when($latitude !== null && $longitude !== null, function ($collection) use ($radiusKm) {
                 // تصفية النتائج ضمن نصف القطر وترتيبها من الأقرب إلى الأبعد
                 return $collection->filter(function ($item) use ($radiusKm) {
-                    return $item->distance_km <= $radiusKm;
+                    return $item->distance_km !== null && $item->distance_km <= $radiusKm;
                 })->sortBy('distance_km')->values();
             });
     }

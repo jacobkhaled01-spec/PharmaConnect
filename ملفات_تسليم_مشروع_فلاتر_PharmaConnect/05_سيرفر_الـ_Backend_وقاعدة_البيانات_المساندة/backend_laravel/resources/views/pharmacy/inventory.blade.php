@@ -104,6 +104,27 @@
         </div>
     </div>
 
+    @if(Auth::user()->pharmacy)
+        <!-- مفتاح الربط البرمجي (اختياري) -->
+        <div class="card">
+            <h3 style="margin-bottom: 0.5rem; color: var(--text-main);">🔑 مفتاح الربط البرمجي (اختياري)</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+                يلزم فقط عند ربط برنامج خارجي بمخزون الصيدلية، ويُرسل في الترويسة <code>X-Api-Key</code>. احفظه سرياً، فمن يملكه يستطيع تعديل مخزونك.
+            </p>
+            @if(session('api_key'))
+                <div class="alert alert-success">
+                    انسخ المفتاح الآن، فلن يظهر مرة أخرى:
+                    <code dir="ltr" style="display: block; margin-top: 8px; word-break: break-all; user-select: all;">{{ session('api_key') }}</code>
+                </div>
+            @endif
+            <form action="{{ route('pharmacy.api-key.regenerate') }}" method="POST"
+                  @if($pharmacy->api_key_hash) onsubmit="return confirm('سيتوقف المفتاح الحالي عن العمل فوراً. هل تريد المتابعة؟')" @endif>
+                @csrf
+                <button type="submit" class="btn btn-outline">{{ $pharmacy->api_key_hash ? 'توليد مفتاح جديد وإبطال الحالي' : 'توليد مفتاح' }}</button>
+            </form>
+        </div>
+    @endif
+
     <!-- نافذة منبثقة بسيطة (Modal) لإضافة دواء جديد -->
     <div id="addModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999; justify-content: center; align-items: center;">
         <div class="card" style="max-width: 500px; margin: 5rem auto; position: relative;">
