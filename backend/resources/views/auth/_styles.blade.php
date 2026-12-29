@@ -116,16 +116,6 @@
             background: var(--primary-dark);
         }
 
-        .demo-box {
-            margin-top: 1.5rem;
-            background: var(--mint-bg);
-            border: 1px solid var(--mint-accent);
-            padding: 1rem;
-            border-radius: 12px;
-            font-size: 0.85rem;
-            color: var(--primary-dark);
-        }
-
         .alert-danger {
             background: #FEF2F2;
             color: var(--status-danger);

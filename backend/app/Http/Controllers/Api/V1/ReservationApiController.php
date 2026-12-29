@@ -8,6 +8,7 @@ use App\Models\Reservation;
 use App\Models\User;
 use App\Services\ReservationService;
 use Exception;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -97,6 +98,14 @@ class ReservationApiController extends Controller
                 'message' => 'تم الحجز المؤقت بنجاح. يرجى التوجه للصيدلية قبل انتهاء المهلة الزمنية.',
                 'data' => new ReservationResource($reservation),
             ], 201);
+        } catch (QueryException $e) {
+            // لا تُكشف تفاصيل قاعدة البيانات للعميل
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'الخادم مشغول حالياً، يرجى المحاولة بعد لحظات.',
+            ], 503);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
@@ -180,6 +189,14 @@ class ReservationApiController extends Controller
                 'message' => 'تم إلغاء الحجز وإعادة الكمية لمخزون الصيدلية.',
                 'data' => new ReservationResource($reservation),
             ]);
+        } catch (QueryException $e) {
+            // لا تُكشف تفاصيل قاعدة البيانات للعميل
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'الخادم مشغول حالياً، يرجى المحاولة بعد لحظات.',
+            ], 503);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,

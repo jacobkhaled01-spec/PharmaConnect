@@ -9,6 +9,7 @@ use App\Models\PharmacyMedicine;
 use App\Models\Reservation;
 use App\Services\ReservationService;
 use Exception;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -170,6 +171,14 @@ class PartnerIntegrationApiController extends Controller
         // الخدمة نفسها المستخدمة في البوابة، فلا يُسلَّم حجز منتهٍ أو ملغي أو مُسلَّم سابقاً
         try {
             $reservation = $this->reservationService->confirmPickup($id, $pharmacy->id);
+        } catch (QueryException $e) {
+            // لا تُكشف تفاصيل قاعدة البيانات للعميل
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'الخادم مشغول حالياً، يرجى المحاولة بعد لحظات.',
+            ], 503);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,

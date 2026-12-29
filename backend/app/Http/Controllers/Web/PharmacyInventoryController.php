@@ -9,6 +9,7 @@ use App\Models\PharmacyMedicine;
 use App\Models\Reservation;
 use App\Services\ReservationService;
 use Exception;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -154,6 +155,10 @@ class PharmacyInventoryController extends Controller
             $this->reservationService->confirmPickup($id, $pharmacyId);
 
             return back()->with('success', 'تم تأكيد تسليم الدواء للمريض بنجاح.');
+        } catch (QueryException $e) {
+            report($e);
+
+            return back()->withErrors(['error' => 'الخادم مشغول حالياً، يرجى المحاولة بعد لحظات.']);
         } catch (Exception $e) {
             return back()->withErrors(['error' => $e->getMessage()]);
         }

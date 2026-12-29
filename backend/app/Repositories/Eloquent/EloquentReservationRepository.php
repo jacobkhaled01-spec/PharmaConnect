@@ -59,6 +59,6 @@ class EloquentReservationRepository implements ReservationRepositoryInterface
             }
 
             return $count;
-        });
+        }, 5);
     }
 }

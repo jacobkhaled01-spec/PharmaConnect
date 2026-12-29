@@ -25,7 +25,7 @@
             @csrf
             <div class="form-group">
                 <label for="email">البريد الإلكتروني للصيدلية:</label>
-                <input type="email" id="email" name="email" value="{{ old('email', 'shifa@pharmaconnect.ye') }}" required autofocus placeholder="example@pharmacy.com">
+                <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus placeholder="example@pharmacy.com">
             </div>
 
             <div class="form-group">
@@ -37,14 +37,6 @@
         </form>
 
         <a href="{{ route('register') }}" class="switch-link">ليس لديك حساب؟ سجّل صيدليتك</a>
-
-        <div class="demo-box">
-            <strong>🔑 حسابات تجريبية مهيأة مسبقاً:</strong>
-            <div style="margin-top: 4px;">• <strong>مشرف النظام العام:</strong> <code>admin@pharmaconnect.ye</code></div>
-            <div>• <strong>صيدلية الشفاء:</strong> <code>shifa@pharmaconnect.ye</code></div>
-            <div>• <strong>صيدلية الأمل:</strong> <code>amal@pharmaconnect.ye</code></div>
-            <div>• <strong>كلمة المرور للجميع:</strong> <code>password123</code></div>
-        </div>
     </div>
 </body>
 </html>
