@@ -11,6 +11,7 @@ use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class ReservationApiController extends Controller
@@ -68,16 +69,18 @@ class ReservationApiController extends Controller
             }
 
             if (! $user) {
-                $uniqueGuestId = uniqid();
-                $email = 'guest_'.$uniqueGuestId.'@pharmaconnect.ye';
-
-                $user = User::create([
+                // معرف عشوائي لا يتكرر بين الطلبات المتزامنة، بخلاف uniqid المعتمد على الوقت
+                $guest = [
                     'name' => $patientName,
-                    'phone' => $patientPhone,
-                    'email' => $email,
+                    'email' => 'guest_'.Str::uuid()->getHex().'@pharmaconnect.ye',
                     'role' => 'patient',
-                    'password' => bcrypt(uniqid('guest_pwd_', true)),
-                ]);
+                    'password' => bcrypt(Str::random(40)),
+                ];
+
+                // طلبان متزامنان بالرقم نفسه ينتهيان إلى حساب واحد
+                $user = $patientPhone
+                    ? User::createOrFirst(['phone' => $patientPhone], $guest)
+                    : User::create($guest);
             }
         }
         $userId = $user->id;

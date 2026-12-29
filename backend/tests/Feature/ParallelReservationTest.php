@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\PharmacyMedicine;
 use App\Models\Reservation;
+use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
@@ -58,7 +59,13 @@ class ParallelReservationTest extends TestCase
         $this->assertParallelRequestsReserveExactly(3);
     }
 
-    private function assertParallelRequestsReserveExactly(int $available): void
+    public function test_simultaneous_guests_with_the_same_phone_share_one_account(): void
+    {
+        $this->assertParallelRequestsReserveExactly(3, '+967733000111');
+        $this->assertSame(1, User::where('phone', '+967733000111')->count());
+    }
+
+    private function assertParallelRequestsReserveExactly(int $available, ?string $phone = null): void
     {
         $stock = PharmacyMedicine::first();
         $stock->update(['available_quantity' => $available]);
@@ -76,7 +83,7 @@ class ParallelReservationTest extends TestCase
         $workers = [];
         for ($i = 0; $i < self::WORKERS; $i++) {
             $workers[$i] = new Process(
-                [PHP_BINARY, base_path('tests/Support/reserve_worker.php'), (string) $stock->id, (string) $start],
+                [PHP_BINARY, base_path('tests/Support/reserve_worker.php'), (string) $stock->id, (string) $start, ...($phone ? [$phone] : [])],
                 base_path(), $env, null, 60
             );
             $workers[$i]->start();

@@ -70,3 +70,26 @@ jobs:
         with:
           name: PharmaConnect-apk
           path: frontend/build/app/outputs/flutter-apk/app-release.apk
+
+  publish-apk:
+    name: Publish APK
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [flutter-analyze-and-test, build-android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: PharmaConnect-apk
+
+      - name: Publish to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mv app-release.apk PharmaConnect.apk
+          gh release view android-latest > /dev/null 2>&1 || gh release create android-latest --target "$GITHUB_SHA" --title "PharmaConnect Android" --notes "أحدث نسخة من تطبيق PharmaConnect لنظام Android، مبنية آليًا من الفرع main."
+          gh release upload android-latest PharmaConnect.apk --clobber
